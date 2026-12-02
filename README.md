@@ -1,0 +1,29 @@
+# Agua y ciudad · Guadalajara
+
+Mapa satelital interactivo de la Zona Metropolitana de Guadalajara para entender cómo el crecimiento urbano cubrió cauces, vegetación y zonas de recarga, y su relación con las inundaciones y el déficit de los acuíferos.
+
+Ver el mapa: https://daniellacamarena.github.io/agua-ciudad-guadalajara/
+
+## Partidas
+- **Ríos y vegetación:** cauces naturales, intervenidos y desaparecidos (IMEPLAN, a partir de ortofotos 1944–1971); vegetación INEGI serie VII.
+- **Crecimiento 1985–2025:** huella urbana por año, cauces que la ciudad fue cubriendo, vegetación de cada época e imagen satelital del año.
+- **Inundación y acuífero:** riesgo de inundación alto y muy alto, sitios que se inundan cada año, acuíferos con su balance, unidades geohidrológicas y pozos de monitoreo.
+- **Geología:** carta de rocas y fallas del INEGI y sombreado del relieve.
+- **Zona ◎ (Av. Juan Palomar y Arias × Av. Universidad, Zapopan):** hidrología, geología, flora, fauna, pozos, zonas inundables, relieve y edificios en 3D, sombra de los edificios según la hora y el día, y paradas de transporte.
+
+## Fuentes
+- IMEPLAN, SIGmetro (geoserver.imeplan.mx, geoserver2.imeplan.mx): cauces, inundación, sitios recurrentes, acuíferos (datos de CONAGUA), colectores, microcuencas, geología, hundimientos, curvas de nivel, arbolado, pozos concesionados, paradas y transporte masivo.
+- INEGI (servicio WMS): uso de suelo y vegetación series I–VII, unidades geohidrológicas, rocas, fallas y fracturas. Imágenes descargadas y recoloreadas para leerse sobre el satélite.
+- CONAGUA: pozos de monitoreo de calidad del agua 2012–2018.
+- DLR: World Settlement Footprint Evolution 1985–2015 y WSF 2019. Esri / Impact Observatory: Sentinel-2 Land Cover 2020–2025.
+- GBIF.org: registros de flora y fauna (la mayoría de iNaturalist y eBird; varias licencias CC, incluida CC BY-NC).
+- Microsoft Global ML Building Footprints (ODbL). Comisión Europea, GHSL GHS-BUILT-H 2018.
+- Imagen, calles y nombres: Esri, Maxar, Earthstar Geographics. Landsat WELD vía NASA GIBS. Relieve: Mapzen / AWS Terrain Tiles.
+
+## Advertencias
+- "Desaparecido" significa que el cauce existía en 1944–1971 y hoy no corre en superficie: puede estar entubado, rellenado o convertido en calle.
+- El año en que la ciudad alcanzó cada cauce sale de cruzar la huella urbana satelital con el trazo del cauce; 1985 incluye todo lo urbanizado antes. Desde 2020 la huella viene de otra fuente y no es comparable píxel a píxel.
+- La altura de los edificios es el promedio de una celda de ~90 m (GHSL 2018), no la de cada edificio; las sombras son aproximadas.
+- Algunos acentos de los datos de IMEPLAN venían dañados desde el servidor y se repararon con un diccionario.
+
+Para verlo localmente hace falta un servidor (por ejemplo `npx serve .`); abierto con doble clic el navegador bloquea algunas capas.

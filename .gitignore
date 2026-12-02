@@ -1,0 +1,18 @@
+# Se publica solo la versión actual del mapa
+*
+!.gitignore
+!.nojekyll
+!README.md
+!index.html
+!data/
+!data/agua_subterranea.js
+!data/cauces.js
+!data/crecimiento.js
+!data/pozos.js
+!data/zona.js
+!data/inegi/
+!data/inegi/c405.png
+!data/inegi/c413.png
+!data/inegi/geohidro.png
+!data/inegi/leg_rocas_amg.png
+!data/inegi/usv_s*.png

@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agua y ciudad · Guadalajara</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@400;600;700&display=swap">
+<style>
+/* Satélite a pantalla completa con el panel impreso negro sobre blanco de "Ríos de Guadalajara". */
+:root{--paper:#ffffff;--ink:#000000;--soft:#3a3a3a;--space:#05070a;
+  --river:#38c6f4;--canal:#9be7ff;--gone:#ff3b2f;--interv:#ff9a1f;--urban:#ffe14d;--urbnew:#ff9a1f;
+  --flood:#ff2bd6;--flood2:#b3007f;--aq:#2f7bff;--obra:#ffe14d;
+  --head:"IBM Plex Sans Condensed","Arial Narrow",Arial,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace;}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--space);color:var(--ink);font-family:var(--head)}
+#map{position:fixed;inset:0}
+button{font:inherit;color:inherit;background:var(--paper);border:2px solid var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 5px var(--ink)}
+.panel{position:fixed;z-index:2;top:12px;left:12px;bottom:12px;width:344px;background:var(--paper);border:2px solid var(--ink);display:flex;flex-direction:column;overflow:hidden;transition:transform .2s}
+.panel.closed{transform:translateX(calc(-100% - 16px))}
+.panel header{padding:10px 14px 8px;border-bottom:2px solid var(--ink);display:flex;align-items:flex-start;gap:8px}
+.panel h1{margin:0;font-size:1.3rem;letter-spacing:.03em;text-transform:uppercase;line-height:1.05;flex:1}
+.hide{border:2px solid var(--ink);padding:2px 8px;font-family:var(--mono);font-size:.7rem;font-weight:600}
+.open-panel{position:fixed;z-index:2;top:12px;left:12px;padding:6px 12px;font-weight:700;text-transform:uppercase;font-size:.82rem;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:2px solid var(--ink)}
+.tabs #t-zona{background:var(--urban)}
+.tabs #t-zona[aria-selected="true"]{background:var(--ink);color:var(--urban)}
+details.part{border-top:2px solid var(--ink);padding:6px 0 2px}
+details.part>summary{font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:.86rem;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+details.part>summary::after{content:"+";font-family:var(--mono)}
+details.part[open]>summary::after{content:"−"}
+details.part>summary::-webkit-details-marker{display:none}
+.zbtns{display:flex;gap:6px;flex-wrap:wrap}
+.zbtns button{padding:4px 10px;font-weight:700;text-transform:uppercase;font-size:.74rem}
+.zstat{font-family:var(--mono);font-size:.66rem;color:var(--soft);line-height:1.45;margin:2px 0 4px 52px}
+.splist{font-size:.76rem;margin:2px 0 4px 52px;max-height:190px;overflow:auto;border-top:1px solid #ccc}
+.splist button{display:flex;justify-content:space-between;width:100%;border:0;border-bottom:1px solid #eee;background:none;padding:2px 0;text-align:left;font-size:.76rem}
+.splist button i{font-style:italic}
+.splist button b{font-family:var(--mono);font-weight:400;font-size:.66rem;color:var(--soft)}
+.splist button[aria-pressed="true"]{background:#fff3b0}
+.splist h5{margin:6px 0 2px;font-family:var(--mono);font-size:.64rem;text-transform:uppercase;color:var(--soft)}
+.sunrow{display:flex;gap:6px;align-items:center;margin:2px 0 2px 52px;font-family:var(--mono);font-size:.66rem}
+.sunrow select{font:inherit;border:1px solid var(--ink);padding:2px}
+.sunrow input[type=range]{flex:1;accent-color:#000}
+.tabs button{border:0;padding:6px 2px;min-height:44px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:.72rem;line-height:1.1}
+.tabs button+button{border-left:2px solid var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--paper)}
+.tabs small{display:block;font-family:var(--mono);font-weight:400;text-transform:none;letter-spacing:0;font-size:.6rem;margin-top:2px}
+.body{flex:1;overflow-y:auto;padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px}
+.body h3{margin:0;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;font-family:var(--mono);font-weight:600;color:var(--soft)}
+.lead{margin:0;font-size:.9rem;line-height:1.35}
+.group{display:flex;flex-direction:column;gap:0;border-top:2px solid var(--ink);padding-top:6px}
+.layer{display:grid;grid-template-columns:18px 26px 1fr;gap:8px;align-items:center;min-height:30px;cursor:pointer;font-size:.92rem;line-height:1.1;font-weight:600}
+.layer input{width:16px;height:16px;margin:0;accent-color:#000}
+.layer small{display:block;font-family:var(--mono);font-size:.64rem;color:var(--soft);font-weight:400;margin-top:1px}
+.sw{width:26px;height:12px;display:block}
+.sw.line{height:0;border-top:4px solid}
+.sw.dash{height:0;border-top:4px dashed}
+.sw.poly{border:2px solid #000}
+.sw.dot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;margin-left:7px;box-shadow:0 0 0 1px #000}
+.chips{display:flex;flex-wrap:wrap;gap:2px 10px;font-family:var(--mono);font-size:.64rem;margin:0 0 4px 52px}
+.chips span{display:inline-flex;gap:4px;align-items:center}
+.chips i{width:10px;height:10px;display:inline-block;border:1px solid #000}
+.timebar{border:2px solid var(--ink);padding:8px 10px;display:flex;flex-direction:column;gap:4px}
+.timebar .row{display:flex;gap:8px;align-items:center}
+.timebar input[type=range]{flex:1;accent-color:#000;min-width:0}
+.timebar .play{width:36px;height:30px;font-size:.9rem;flex:none}
+.timebar .year{font-family:var(--mono);font-size:1.4rem;font-weight:600;min-width:60px;text-align:right;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{border-top:1px solid var(--ink);padding-top:3px;font-size:.76rem;line-height:1.2}
+.stats b{display:block;font-size:1.15rem;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.note{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-height:1.4;margin:0}
+details.how{border-top:1px solid var(--ink);padding-top:4px}
+details.how summary{font-family:var(--mono);font-size:.66rem;font-weight:600;cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
+details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-height:1.45;margin:4px 0 0}
+.legimg{max-width:100%;margin-left:52px;display:block;border:1px solid #ccc}
+.opac{display:flex;gap:6px;align-items:center;margin-left:52px;font-family:var(--mono);font-size:.62rem;color:var(--soft)}
+.opac input{flex:1;accent-color:#000}
+.sources{border-top:2px solid var(--ink);padding:4px 14px;flex:none;max-height:35%;overflow:auto}
+.sources summary{font-family:var(--mono);font-size:.66rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;cursor:pointer}
+.credit{font-family:var(--mono);font-size:.6rem;color:var(--soft);line-height:1.45;margin:4px 0}
+.info{position:fixed;z-index:3;top:12px;right:52px;width:300px;max-height:calc(100vh - 90px);overflow:auto;background:var(--paper);border:2px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.6);padding:10px 12px 8px}
+.info .x{float:right;width:32px;height:32px;margin:-4px -6px 0 6px;font-size:1.2rem;line-height:1;font-weight:700}
+.pop h4{margin:0 0 2px;font-size:.95rem;text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
+.pop .k{font-family:var(--mono);font-size:.62rem;color:var(--soft);text-transform:uppercase;letter-spacing:.05em}
+.pop p{margin:5px 0;font-size:.82rem;line-height:1.35}
+.pop table{border-collapse:collapse;width:100%;font-size:.76rem;margin:4px 0}
+.pop td{border-top:1px solid #ccc;padding:2px 4px 2px 0;vertical-align:top}
+.pop td:first-child{font-family:var(--mono);font-size:.62rem;color:var(--soft);width:44%}
+.pop .tag{display:inline-block;font-family:var(--mono);font-size:.62rem;border:1px solid var(--ink);padding:0 5px;margin-right:4px}
+.pop .tag.bad{background:#d7191c;color:#fff;border-color:#d7191c}
+.toast{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:28px;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:.74rem;padding:6px 12px}
+.maplibregl-ctrl-attrib{font-family:var(--mono);font-size:10px}
+.home-ctrl button{width:auto!important;height:auto!important;min-height:40px;min-width:29px;padding:3px 5px!important;display:flex!important;flex-direction:column;align-items:center;font-size:14px;line-height:1;font-weight:700;background:#fff;border:0}
+.home-ctrl button+button{border-top:1px solid #ddd}
+.home-ctrl button[aria-pressed="true"]{background:#000;color:#fff}
+.home-ctrl small{font-family:var(--mono);font-size:9px;font-weight:600;text-transform:uppercase;margin-top:2px}
+@media (max-width:760px){
+  .panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:52vh;border-width:2px 0 0}
+  .panel.closed{transform:translateY(calc(100% + 10px))}
+  .open-panel{top:auto;bottom:12px}
+  .info{top:12px;left:12px;right:52px;width:auto;max-height:calc(48vh - 30px)}
+}
+</style>
+</head>
+<body class="">
+<div id="map" role="img" aria-label="Mapa satelital de la Zona Metropolitana de Guadalajara: cauces, crecimiento urbano, inundación, acuíferos y geología"></div>
+
+<aside class="panel" id="panel" aria-label="Capas del mapa">
+  <header>
+    <h1>Agua y ciudad · Guadalajara</h1>
+    <button type="button" class="hide" id="hide" aria-controls="panel">Ocultar</button>
+  </header>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-rios" aria-selected="true" aria-controls="p-rios">Ríos<small>y vegetación</small></button>
+    <button role="tab" id="t-crec" aria-selected="false" aria-controls="p-crec">Crecimiento<small>1985–2025</small></button>
+    <button role="tab" id="t-inun" aria-selected="false" aria-controls="p-inun">Inundación<small>y acuífero</small></button>
+    <button role="tab" id="t-geo" aria-selected="false" aria-controls="p-geo">Geología<small>carta</small></button>
+    <button role="tab" id="t-zona" aria-selected="false" aria-controls="p-zona" title="Analizar a detalle el cruce de Av. Juan Palomar y Arias y Av. Universidad">Zona ◎<small>Palomar × Univ.</small></button>
+  </div>
+
+  <!-- 1. Ríos y vegetación -->
+  <div class="body" id="p-rios" role="tabpanel" aria-labelledby="t-rios">
+    <div class="group">
+      <label class="layer"><input type="checkbox" data-layer="rios" checked><span class="sw line" style="border-color:var(--river)"></span>
+        <span>Ríos y arroyos<small>cauces naturales · IMEPLAN</small></span></label>
+      <label class="layer"><input type="checkbox" data-layer="entubados" checked><span class="sw dash" style="border-color:var(--gone)"></span>
+        <span>Ríos entubados o desaparecidos<small>IMEPLAN · comparando ortofotos 1944–1971 con hoy</small></span></label>
+      <div class="chips"><span><i style="background:var(--gone)"></i>desaparecido (1,492)</span><span><i style="background:var(--interv)"></i>intervenido (703)</span><span><i style="background:var(--canal)"></i>canal</span></div>
+      <label class="layer"><input type="checkbox" data-layer="veg"><span class="sw poly" style="background:#3ddc84"></span>
+        <span>Vegetación<small>INEGI · uso de suelo y vegetación serie VII (2018)</small></span></label>
+      <div class="chips" id="usv-chips"></div>
+    </div>
+    <details class="how"><summary>Cómo leerlo</summary>
+      <p>IMEPLAN trazó los cauces que existían en las ortofotos de 1944, 1961, 1968 y 1971 y los comparó con la ciudad actual: "desaparecido" ya no existe en superficie (entubado, rellenado o convertido en calle); "intervenido" fue rectificado o canalizado. La vegetación es la carta oficial INEGI 1:250 000, la que usan SEMARNAT y CONAFOR. Los nombres de calles y ríos aparecen al acercarte.</p>
+    </details>
+  </div>
+
+  <!-- 2. Crecimiento -->
+  <div class="body" id="p-crec" role="tabpanel" aria-labelledby="t-crec" hidden>
+    <div class="group">
+      <label class="layer"><input type="checkbox" data-layer="crec"><span class="sw poly" style="background:var(--urban)"></span>
+        <span>Crecimiento de Guadalajara<small>huella urbana satelital por año</small></span></label>
+      <div class="chips"><span><i style="background:var(--urban)"></i>ciudad</span><span><i style="background:var(--urbnew)"></i>nueva en los últimos 5 años</span></div>
+    </div>
+    <div class="timebar">
+      <div class="row"><button type="button" class="play" id="play" aria-label="Reproducir">▶</button>
+        <input type="range" id="year" min="1985" max="2025" step="1" value="1985" aria-label="Año"><span class="year" id="year-lbl">1985</span></div>
+    </div>
+    <div class="stats">
+      <div><b id="st-area">–</b>km² urbanizados</div>
+      <div><b id="st-rios">–</b>km de cauces entubados o desaparecidos bajo la ciudad</div>
+    </div>
+    <div class="group">
+      <h3>Con el tiempo</h3>
+      <label class="layer"><input type="checkbox" data-layer="rios-t" checked><span class="sw dash" style="border-color:var(--gone)"></span>
+        <span>Cambio en los ríos<small>cauces que la ciudad ya cubría ese año</small></span></label>
+      <label class="layer"><input type="checkbox" data-layer="veg-t"><span class="sw poly" style="background:#3ddc84"></span>
+        <span>Vegetación de esa época<small id="veg-t-src">INEGI</small></span></label>
+      <label class="layer"><input type="checkbox" data-layer="img-t"><span class="sw poly" style="background:linear-gradient(135deg,#59704a,#2b3d2a 50%,#8a7a5c)"></span>
+        <span>Imagen satelital de ese año<small id="img-t-src">–</small></span></label>
+    </div>
+    <p class="note" id="crec-note"></p>
+    <details class="how"><summary>Cómo leerlo</summary>
+      <p>Huella urbana: World Settlement Footprint Evolution 1985–2015 y WSF 2019 (DLR, 30 m); 1985 incluye todo lo urbanizado antes. 2016–2018 repiten 2015; 2020–2025 vienen de Sentinel-2 (10 m) y no son comparables píxel a píxel. El año de cada cauce es cuando la huella urbana lo alcanzó; la clasificación (desaparecido/intervenido) es de IMEPLAN. Vegetación: series INEGI I (años 80), II (1993), III (2002), IV (2007), V (2011), VI (2014) y VII (2018).</p>
+    </details>
+  </div>
+
+  <!-- 3. Inundación y acuífero -->
+  <div class="body" id="p-inun" role="tabpanel" aria-labelledby="t-inun" hidden>
+    <div class="group">
+      <h3>Inundación</h3>
+      <label class="layer"><input type="checkbox" data-layer="riesgo"><span class="sw poly" style="background:var(--flood)"></span>
+        <span>Riesgo de inundación alto y muy alto<small>IMEPLAN · Atlas metropolitano 2021</small></span></label>
+      <label class="layer"><input type="checkbox" data-layer="sitios"><span class="sw dot" style="background:var(--flood)"></span>
+        <span>Sitios que se inundan cada año<small>IMEPLAN 2025 · 356 sitios recurrentes</small></span></label>
+    </div>
+    <div class="group">
+      <h3>Acuífero</h3>
+      <label class="layer"><input type="checkbox" data-layer="acuif"><span class="sw poly" style="border-color:var(--aq);border-style:dashed"></span>
+        <span>Acuíferos y su balance<small>CONAGUA (vía IMEPLAN) · clic para ver recarga vs. extracción</small></span></label>
+      <label class="layer"><input type="checkbox" data-layer="recarga"><span class="sw poly" style="background:#1d4ed8"></span>
+        <span>Dónde el suelo guarda agua<small>INEGI · unidades geohidrológicas</small></span></label>
+      <div class="chips"><span><i style="background:#1d4ed8"></i>rendimiento alto &gt;40 l/s</span><span><i style="background:#3b9cf5"></i>medio</span><span><i style="background:#8fd3ff"></i>bajo</span><span><i style="background:#9a9a9a"></i>poco potencial</span></div>
+      <label class="layer"><input type="checkbox" data-layer="pozos"><span class="sw dot" style="background:#7b4fb0"></span>
+        <span>Pozos de monitoreo<small>CONAGUA 2012–2018 · calidad del agua</small></span></label>
+    </div>
+    <details class="how"><summary>Cómo leerlo</summary>
+      <p>Las zonas azul intenso son material no consolidado (arenas, gravas, pómez) que rinde más de 40 litros por segundo: ahí el acuífero se recarga y se explota. Construir y pavimentar encima reduce la infiltración y concentra el escurrimiento, que termina en los sitios que se inundan. 9 de los 10 acuíferos de la zona están en déficit según CONAGUA.</p>
+    </details>
+  </div>
+
+  <!-- 4. Geología -->
+  <div class="body" id="p-geo" role="tabpanel" aria-labelledby="t-geo" hidden>
+    <div class="group">
+      <label class="layer"><input type="checkbox" data-layer="rocas"><span class="sw poly" style="background:linear-gradient(90deg,#abaa00,#e3cc98,#db4646)"></span>
+        <span>Carta geológica<small>INEGI · rocas 1:250 000</small></span></label>
+      <div class="opac"><span>opacidad</span><input type="range" id="rocas-op" min="0.2" max="1" step="0.05" value="0.7" aria-label="Opacidad de la geología"></div>
+      <img class="legimg" src="data/inegi/leg_rocas_amg.png" alt="Leyenda de rocas de la carta INEGI presentes en la zona" id="leg-rocas" hidden>
+      <label class="layer"><input type="checkbox" data-layer="fallas"><span class="sw line" style="border-color:#000"></span>
+        <span>Fallas y fracturas<small>INEGI</small></span></label>
+      <label class="layer"><input type="checkbox" data-layer="relieve"><span class="sw poly" style="background:linear-gradient(135deg,#fff,#777 55%,#222)"></span>
+        <span>Sombreado del relieve<small>usa 3D en los controles</small></span></label>
+    </div>
+    <p class="note">En la carta INEGI varios tipos de roca comparten color; la leyenda muestra todos los que podrían corresponder.</p>
+  </div>
+
+  <!-- 5. Zona de estudio -->
+  <div class="body" id="p-zona" role="tabpanel" aria-labelledby="t-zona" hidden>
+    <p class="lead">Av. Juan Palomar y Arias y Av. Universidad, Zapopan. Recuadro de ~1.5 km alrededor del cruce.</p>
+    <div class="zbtns"><button type="button" id="z-go">◎ Ir al cruce</button><button type="button" id="z-back">⤢ Volver a la metrópoli</button></div>
+    <p class="note" id="z-status">Cargando datos de la zona…</p>
+
+    <details class="part" open><summary>Datos hidrológicos</summary>
+      <label class="layer"><input type="checkbox" data-z="cauces" checked><span class="sw dash" style="border-color:var(--gone)"></span><span>Cauces: naturales, intervenidos y desaparecidos<small>IMEPLAN</small></span></label>
+      <div class="zstat" id="zs-cauces"></div>
+      <label class="layer"><input type="checkbox" data-z="colectores"><span class="sw line" style="border-color:#c77dff"></span><span>Colectores de drenaje<small>SIAPA 2018 y municipio</small></span></label>
+      <label class="layer"><input type="checkbox" data-z="microcuencas"><span class="sw poly" style="border-style:dashed"></span><span>Microcuencas<small>FIRCO 2006, vía IMEPLAN</small></span></label>
+      <div class="zstat" id="zs-hidro"></div>
+    </details>
+    <details class="part"><summary>Datos geológicos</summary>
+      <label class="layer"><input type="checkbox" data-z="geologia"><span class="sw poly" style="background:#f9f97f"></span><span>Unidades geológicas<small>Atlas de riesgos, vía IMEPLAN</small></span></label>
+      <label class="layer"><input type="checkbox" data-z="agriet"><span class="sw poly" style="background:#ff3b2f"></span><span>Zonas susceptibles a agrietamiento<small>Atlas de Riesgos de Zapopan 2009</small></span></label>
+      <label class="layer"><input type="checkbox" data-z="hund"><span class="sw dot" style="background:#000"></span><span>Hundimientos registrados<small>IMEPLAN 2022</small></span></label>
+      <div class="zstat" id="zs-geo"></div>
+    </details>
+    <details class="part"><summary>Flora</summary>
+      <label class="layer"><input type="checkbox" data-z="arboles"><span class="sw dot" style="background:#3ddc84"></span><span>Árboles del censo urbano<small>Zapopan 2022 · sin especie</small></span></label>
+      <label class="layer"><input type="checkbox" data-z="arbriesgo"><span class="sw dot" style="background:#0e9f4f"></span><span>Árboles con especie y categoría de riesgo<small>censo 2022 · NOM-059 e IUCN</small></span></label>
+      <label class="layer"><input type="checkbox" data-z="densidad"><span class="sw poly" style="background:linear-gradient(90deg,#f7fcb9,#31a354)"></span><span>Árboles por hectárea, por colonia<small>IMEPLAN 2022</small></span></label>
+      <label class="layer"><input type="checkbox" data-z="flora"><span class="sw dot" style="background:#b8f04a"></span><span>Registros de plantas<small>GBIF (iNaturalist y colecciones) e IMEPLAN</small></span></label>
+      <div class="splist" id="zl-flora"></div>
+    </details>
+    <details class="part"><summary>Fauna</summary>
+      <label class="layer"><input type="checkbox" data-z="fauna"><span class="sw dot" style="background:#ffe14d"></span><span>Registros de animales<small>GBIF (iNaturalist y colecciones)</small></span></label>
+      <div class="chips" id="zc-fauna"></div>
+      <div class="splist" id="zl-fauna"></div>
+    </details>
+    <details class="part"><summary>Pozos</summary>
+      <label class="layer"><input type="checkbox" data-z="pozos"><span class="sw dot" style="background:#2f7bff"></span><span>Pozos concesionados de uso público urbano<small>CONAGUA 2011, vía IMEPLAN · zona ampliada</small></span></label>
+      <div class="zstat" id="zs-pozos"></div>
+    </details>
+    <details class="part"><summary>Zonas inundables</summary>
+      <label class="layer"><input type="checkbox" data-z="riesgo"><span class="sw poly" style="background:linear-gradient(90deg,#fde0ef,#d6249a,#7a0177)"></span><span>Riesgo de inundación, 5 niveles<small>IMEPLAN 2021</small></span></label>
+      <label class="layer"><input type="checkbox" data-z="sitios"><span class="sw dot" style="background:var(--flood)"></span><span>Sitios que se inundan cada año<small>IMEPLAN 2025</small></span></label>
+      <div class="zstat" id="zs-inun"></div>
+    </details>
+    <details class="part"><summary>Relieve y edificios</summary>
+      <label class="layer"><input type="checkbox" data-z="edificios"><span class="sw poly" style="background:#e9e4d8"></span><span>Edificios en 3D<small>huellas Microsoft · altura estimada GHSL 2018</small></span></label>
+      <label class="layer"><input type="checkbox" data-z="curvas"><span class="sw line" style="border-color:#f2c94c"></span><span>Curvas de nivel<small>INEGI 1:50 000, vía IMEPLAN</small></span></label>
+      <div class="zstat" id="zs-relieve"></div>
+    </details>
+    <details class="part"><summary>Sombra de los edificios</summary>
+      <label class="layer"><input type="checkbox" data-z="sombra"><span class="sw poly" style="background:#222"></span><span>Sombra proyectada<small>posición del sol calculada</small></span></label>
+      <div class="sunrow"><span>día</span><select id="sun-day" aria-label="Día">
+        <option value="03-20">equinoccio de marzo</option><option value="06-21">solsticio de junio</option><option value="09-22">equinoccio de septiembre</option><option value="12-21">solsticio de diciembre</option><option value="hoy" selected>hoy</option></select></div>
+      <div class="sunrow"><span>hora</span><input type="range" id="sun-hour" min="6.5" max="19.5" step="0.25" value="9" aria-label="Hora"><b id="sun-hour-lbl">9:00</b></div>
+      <div class="zstat" id="zs-sol"></div>
+    </details>
+    <details class="part"><summary>Paradas de autobús y Macrobús</summary>
+      <label class="layer"><input type="checkbox" data-z="paradas"><span class="sw dot" style="background:#fff"></span><span>Paradas de transporte público<small>IMEPLAN, estrategia de paradas 2024</small></span></label>
+      <label class="layer"><input type="checkbox" data-z="masivo"><span class="sw line" style="border-color:#ff7a00"></span><span>Mi Macro y transporte masivo<small>IMEPLAN 2024 · líneas y estaciones</small></span></label>
+      <div class="zstat" id="zs-trans"></div>
+    </details>
+    <details class="how"><summary>Fuentes de la zona</summary>
+      <p>IMEPLAN (SIGmetro): cauces, colectores SIAPA y municipales, microcuencas, unidades geológicas, agrietamiento y hundimientos, curvas de nivel, censo de arbolado, densidad por colonia, pozos concesionados, riesgo de inundación, sitios recurrentes, paradas y transporte masivo. GBIF.org: registros de flora y fauna (la mayoría de iNaturalist). Edificios: Microsoft Global ML Building Footprints; la altura es el promedio de la celda de ~90 m del GHSL 2018 (Comisión Europea), no la de cada edificio, así que las sombras son aproximadas. La capa de pozos de SIAPA 2023 de IMEPLAN no respondía al descargar.</p>
+    </details>
+  </div>
+
+  <details class="sources"><summary>Fuentes</summary>
+    <p class="credit">Cauces: IMEPLAN, "Estado de los cauces" y cauces desaparecidos POTmet (SIGmetro). Inundación: IMEPLAN, riesgo de inundación 2021 y sitios recurrentes 2025. Acuíferos: CONAGUA, disponibilidad publicada en el DOF, vía IMEPLAN. Pozos: CONAGUA 2012–2018. Vegetación, unidades geohidrológicas, rocas y fallas: INEGI (servicio WMS, descargado 2026-12-02 y recoloreado para leerse sobre el satélite). Huella urbana: DLR WSF Evolution y WSF 2019; Esri/Impact Observatory Sentinel-2 2020–2025. Imagen, calles y nombres: Esri, Maxar, Earthstar Geographics; Landsat WELD (NASA GIBS). Relieve: Mapzen/AWS Terrain Tiles. Algunos acentos de los sitios de inundación venían dañados desde el servidor y se repararon con un diccionario.</p>
+  </details>
+</aside>
+<button type="button" class="open-panel" id="open-panel" hidden>Capas</button>
+<aside class="info" id="info" aria-label="Detalles" hidden><button type="button" class="x" id="info-x" aria-label="Cerrar">×</button><div id="info-body" class="pop"></div></aside>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js" crossorigin="anonymous"></script>
+<script src="data/cauces.js"></script>
+<script src="data/crecimiento.js"></script>
+<script src="data/agua_subterranea.js"></script>
+<script src="data/pozos.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const rgb = v => { const h = css(v).slice(1); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const AMG = { center: [-103.37, 20.67], zoom: 10.6 };
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+const GIBS = 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best';
+const LC = 'https://ic.imagery1.arcgis.com/arcgis/rest/services/Sentinel2_10m_LandCover/ImageServer/exportImage';
+const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+const BLANK = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+const INEGI_BOX = [[-103.75, 20.90], [-103.10, 20.90], [-103.10, 20.40], [-103.75, 20.40]]; // imágenes WMS descargadas (EPSG:4326)
+const raster = (tiles, attribution, maxzoom = 19) => ({ type: 'raster', tiles: [tiles], tileSize: 256, attribution, maxzoom });
+const gibs = (layer, time, tms, ext) => `${GIBS}/${layer}/default/${time}/${tms}/{z}/{y}/{x}.${ext}`;
+function lcUrl(year, classes) {
+  const rule = encodeURIComponent(JSON.stringify({ rasterFunction: 'Colormap', rasterFunctionArguments: { Colormap: classes.map(([c, v]) => [c, ...rgb(v)]) }, variableName: 'Raster' }));
+  return `${LC}?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=256,256&format=png32&transparent=true&time=${Date.UTC(year, 0, 1)},${Date.UTC(year, 11, 31, 23, 59)}&renderingRule=${rule}&f=image`;
+}
+const USV_CLASSES = [['#0e9f4f', 'bosque de coníferas'], ['#3ddc84', 'bosque de encino'], ['#19b3a6', 'bosque mesófilo'], ['#b8f04a', 'selva baja caducifolia'],
+  ['#f2c94c', 'matorral'], ['#f5e6a3', 'pastizal'], ['#36e0c8', 'vegetación hidrófila']];
+$('#usv-chips').innerHTML = USV_CLASSES.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('');
+const USV_SERIES = [[1990, 's1', 'serie I (años 80)'], [1997, 's2', 'serie II (1993)'], [2004, 's3', 'serie III (2002)'], [2008, 's4', 'serie IV (2007)'],
+  [2012, 's5', 'serie V (2011)'], [2015, 's6', 'serie VI (2014)'], [9999, 's7', 'serie VII (2018)']];
+const WELD = [1984, 1985, 1989, 1990, 1999, 2000];
+
+/* ---------------- Mapa ---------------- */
+const map = new maplibregl.Map({
+  container: 'map', ...AMG, maxPitch: 75,
+  minZoom: 8.5, maxBounds: [[-104.4, 20.0], [-102.4, 21.3]],   // abre en la zona metropolitana y no deja perderse en el globo attributionControl: { compact: true }, fadeDuration: 0,
+  style: {
+    version: 8, projection: { type: 'globe' },
+    glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+    sky: { 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 6, .4, 9, 0] },
+    sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#05070a' } }]
+  }
+});
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+map.addControl({
+  onAdd(m) {
+    const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group home-ctrl';
+    d.innerHTML = '<button type="button" id="b-home" title="Volver a la zona metropolitana">⤢<small>AMG</small></button><button type="button" id="b-3d" aria-pressed="false" title="Relieve en 3D">▲<small>3D</small></button>';
+    d.querySelector('#b-home').onclick = () => m.flyTo({ ...AMG, pitch: m.getPitch(), bearing: 0, duration: 2000 });
+    d.querySelector('#b-3d').onclick = e => {
+      const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on);
+      if (on) { m.setTerrain({ source: 'dem3d', exaggeration: 1.6 }); m.easeTo({ pitch: 60, bearing: -15, duration: 1200 }); }
+      else { m.setTerrain(null); m.easeTo({ pitch: 0, bearing: 0, duration: 900 }); }
+    };
+    return d;
+  }, onRemove() {}
+}, 'top-right');
+map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
+
+/* ---------------- Estado ---------------- */
+const S = { year: 1985, crec: false, riosT: true, vegT: false, imgT: false };
+let WAYBACK = null;
+
+/* ---------------- Huella urbana por año ---------------- */
+let CR = null;
+async function loadCrec() {
+  if (CR) return CR;
+  const g = window.CREC, bin = Uint8Array.from(atob(g.b64), c => c.charCodeAt(0));
+  const v = new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer());
+  const cum = new Float64Array(36); for (const x of v) if (x) cum[x]++; for (let i = 1; i < 36; i++) cum[i] += cum[i - 1];
+  const cv = document.createElement('canvas'); cv.width = g.w; cv.height = g.h;
+  const ctx = cv.getContext('2d');
+  return CR = { v, cum, cv, ctx, img: ctx.createImageData(g.w, g.h), pxKm2: (g.res * 111320 * Math.cos(20.65 * Math.PI / 180)) * (g.res * 110574) / 1e6,
+    coords: [[g.lon0, g.lat0], [g.lon0 + g.w * g.res, g.lat0], [g.lon0 + g.w * g.res, g.lat0 - g.h * g.res], [g.lon0, g.lat0 - g.h * g.res]] };
+}
+let drawing = false, pending = false, lastUrl = null;
+async function drawCrec() {
+  if (drawing) { pending = true; return; }       // no se encolan dibujos mientras se arrastra el año
+  drawing = true;
+  try {
+    const C = await loadCrec(), y = S.year, yi = y >= 2019 ? 35 : y - 1984, nf = y >= 2019 ? 28 : Math.max(2, yi - 4);
+    const [ur, ug, ub] = rgb('--urban'), [nr, ng, nb] = rgb('--urbnew'), d = C.img.data, v = C.v;
+    for (let i = 0, o = 0; i < v.length; i++, o += 4) {
+      const x = v[i];
+      if (!x || x > yi) { d[o + 3] = 0; continue; }
+      if (x >= nf && y > 1985) { d[o] = nr; d[o + 1] = ng; d[o + 2] = nb; d[o + 3] = 235; } else { d[o] = ur; d[o + 1] = ug; d[o + 2] = ub; d[o + 3] = 140; }
+    }
+    C.ctx.putImageData(C.img, 0, 0);
+    const url = URL.createObjectURL(await new Promise(r => C.cv.toBlob(r)));
+    map.getSource('crec').updateImage({ url, coordinates: C.coords });
+    if (lastUrl) { const u = lastUrl; setTimeout(() => URL.revokeObjectURL(u), 2000); }
+    lastUrl = url;
+  } finally { drawing = false; if (pending) { pending = false; drawCrec(); } }
+}
+
+/* ---------------- Capas ---------------- */
+const img = (id, url, opacity = .85, before) => {
+  map.addSource(id, { type: 'image', url, coordinates: INEGI_BOX });
+  map.addLayer({ id, type: 'raster', source: id, layout: { visibility: 'none' }, paint: { 'raster-opacity': opacity, 'raster-fade-duration': 0 } }, before);
+};
+map.on('load', () => {
+  map.addSource('sat', raster(`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`, 'Esri, Maxar, Earthstar Geographics'));
+  map.addLayer({ id: 'sat', type: 'raster', source: 'sat' });
+  map.addSource('img-weld', raster(gibs('Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual', '1985-12-01', 'GoogleMapsCompatible_Level12', 'jpg'), 'NASA GIBS Landsat WELD', 12));
+  map.addLayer({ id: 'img-weld', type: 'raster', source: 'img-weld', layout: { visibility: 'none' } });
+  map.addSource('img-wb', raster(`${ESRI}/World_Imagery/MapServer/tile/{z}/{y}/{x}`, 'Esri World Imagery Wayback'));
+  map.addLayer({ id: 'img-wb', type: 'raster', source: 'img-wb', layout: { visibility: 'none' } });
+
+  map.addSource('dem', { type: 'raster-dem', tiles: [DEM], encoding: 'terrarium', tileSize: 256, maxzoom: 13, attribution: 'Elevación: Mapzen Terrain Tiles' });
+  map.addSource('dem3d', { type: 'raster-dem', tiles: [DEM], encoding: 'terrarium', tileSize: 256, maxzoom: 13 });
+  map.addLayer({ id: 'relieve', type: 'hillshade', source: 'dem', layout: { visibility: 'none' }, paint: { 'hillshade-exaggeration': .35, 'hillshade-shadow-color': '#000' } });
+
+  img('rocas', 'data/inegi/c413.png', .7);
+  img('recarga', 'data/inegi/geohidro.png', .75);
+  img('veg', 'data/inegi/usv_s7.png', .85);
+  for (const [, s] of USV_SERIES) img('veg-' + s, `data/inegi/usv_${s}.png`, .85);
+  map.addSource('crec', { type: 'image', url: BLANK, coordinates: INEGI_BOX });
+  map.addLayer({ id: 'crec', type: 'raster', source: 'crec', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-resampling': 'nearest' } });
+  map.addSource('crec-esri', raster(lcUrl(2020, [[7, '--urban']]), 'Esri | Impact Observatory Sentinel-2 Land Cover', 14));
+  map.addLayer({ id: 'crec-esri', type: 'raster', source: 'crec-esri', layout: { visibility: 'none' }, paint: { 'raster-opacity': .7 } });
+  img('fallas', 'data/inegi/c405.png', 1);
+
+  map.addSource('riesgo', { type: 'geojson', data: INUND });
+  map.addLayer({ id: 'riesgo', type: 'fill', source: 'riesgo', layout: { visibility: 'none' },
+    paint: { 'fill-color': ['match', ['get', 'r'], 2, css('--flood2'), css('--flood')], 'fill-opacity': .55, 'fill-outline-color': '#fff' } });
+  map.addSource('acuif', { type: 'geojson', data: ACUIF });
+  map.addLayer({ id: 'acuif', type: 'fill', source: 'acuif', layout: { visibility: 'none' }, paint: { 'fill-color': css('--aq'), 'fill-opacity': .06 } });
+  map.addLayer({ id: 'acuif-line', type: 'line', source: 'acuif', layout: { visibility: 'none' }, paint: { 'line-color': '#9cc3ff', 'line-width': 2.5, 'line-dasharray': [3, 2] } });
+
+  map.addSource('calles', raster(`${ESRI}/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}`, 'Esri'));
+  map.addLayer({ id: 'calles', type: 'raster', source: 'calles', minzoom: 13, paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0, 14, .9] } });
+
+  // cauces IMEPLAN
+  map.addSource('cauces', { type: 'geojson', data: CAUCES });
+  const w = ['interpolate', ['linear'], ['zoom'], 10, 1, 14, 2.6, 17, 4];
+  map.addLayer({ id: 'canales', type: 'line', source: 'cauces', filter: ['==', ['get', 'c'], 3], paint: { 'line-color': css('--canal'), 'line-width': w, 'line-opacity': .8 } });
+  map.addLayer({ id: 'rios', type: 'line', source: 'cauces', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': css('--river'), 'line-width': w } });
+  map.addLayer({ id: 'entubados-halo', type: 'line', source: 'cauces', paint: { 'line-color': '#1a0000', 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 5, 17, 7], 'line-opacity': .5 } });
+  map.addLayer({ id: 'entubados', type: 'line', source: 'cauces',
+    paint: { 'line-color': ['match', ['get', 'c'], 2, css('--gone'), css('--interv')], 'line-width': w, 'line-dasharray': [1.6, 1] } });
+  map.addLayer({ id: 'cauces-nombre', type: 'symbol', source: 'cauces', minzoom: 13, filter: ['has', 'n'],
+    layout: { 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'symbol-spacing': 400 },
+    paint: { 'text-color': '#fff', 'text-halo-color': '#000', 'text-halo-width': 1.4 } });
+
+  map.addSource('sitios', { type: 'geojson', data: SITIOS });
+  map.addLayer({ id: 'sitios', type: 'circle', source: 'sitios', layout: { visibility: 'none' },
+    paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3.5, 15, 8], 'circle-color': css('--flood'), 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+  map.addSource('pozos', { type: 'geojson', data: POZOS });
+  map.addLayer({ id: 'pozos', type: 'circle', source: 'pozos', layout: { visibility: 'none' },
+    paint: { 'circle-radius': 5, 'circle-color': '#7b4fb0', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+
+  map.addSource('nombres', raster(`${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`, 'Esri'));
+  map.addLayer({ id: 'nombres', type: 'raster', source: 'nombres', minzoom: 9, paint: { 'raster-opacity': .85 } });
+
+  setRiverFilters();
+  wireUI(); wireClicks();
+});
+
+/* ---------------- Ríos según el año ---------------- */
+function setRiverFilters() {
+  const buriedNow = ['any', ['==', ['get', 'c'], 1], ['==', ['get', 'c'], 2]];
+  if (S.crec && S.riosT) {
+    const y = Math.min(S.year, 2019);
+    // un cauce intervenido o desaparecido se muestra "bajo la ciudad" a partir del año en que la mancha urbana lo alcanzó;
+    // los que siguen fuera de la ciudad (u = 0) se muestran desaparecidos desde el inicio (fecha desconocida)
+    const buried = ['all', buriedNow, ['any', ['==', ['get', 'u'], 0], ['<=', ['get', 'u'], y]]];
+    map.setFilter('entubados', buried); map.setFilter('entubados-halo', buried);
+    map.setFilter('rios', ['any', ['==', ['get', 'c'], 0], ['all', buriedNow, ['!', buried]]]);
+  } else {
+    map.setFilter('entubados', buriedNow); map.setFilter('entubados-halo', buriedNow);
+    map.setFilter('rios', ['==', ['get', 'c'], 0]);
+  }
+}
+const RIVER_KM = CAUCES.features.filter(f => f.properties.c === 1 || f.properties.c === 2).map(f => {
+  let k = 0; const c = f.geometry.type === 'LineString' ? [f.geometry.coordinates] : f.geometry.coordinates;
+  for (const l of c) for (let i = 1; i < l.length; i++) k += Math.hypot((l[i][0] - l[i - 1][0]) * 104.2, (l[i][1] - l[i - 1][1]) * 110.6);
+  return [f.properties.u, k];
+});
+
+/* ---------------- Tiempo ---------------- */
+function setVis(id, on) { for (const l of [].concat(id)) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', on ? 'visible' : 'none'); }
+const lastTiles = {};
+function swap(ids, show, url) {
+  for (const id of ids) if (id !== show) setVis(id, false);
+  if (!show) return;
+  if (url && lastTiles[show] !== url) { map.getSource(show).setTiles([url]); lastTiles[show] = url; }
+  setVis(show, true);
+}
+let raf = 0;
+function updateTime() { cancelAnimationFrame(raf); raf = requestAnimationFrame(applyTime); }
+function applyTime() {
+  const y = S.year;
+  $('#year-lbl').textContent = y;
+  if (CR) $('#st-area').textContent = y <= 2019 ? Math.round(CR.cum[y >= 2019 ? 35 : y - 1984] * CR.pxKm2).toLocaleString('es-MX') : '–';
+  const ye = Math.min(y, 2019);
+  $('#st-rios').textContent = Math.round(RIVER_KM.filter(([u]) => u && u <= ye).reduce((s, [, k]) => s + k, 0)).toLocaleString('es-MX');
+  if (S.crec) {
+    setVis('crec', y <= 2019); if (y <= 2019) drawCrec();
+    swap(['crec-esri'], y > 2019 ? 'crec-esri' : null, lcUrl(y, [[7, '--urban']]));
+  } else setVis(['crec', 'crec-esri'], false);
+  $('#crec-note').textContent = y === 1985 ? '1985 incluye todo lo urbanizado hasta ese año.' : y > 2015 && y < 2019 ? 'Sin datos anuales 2016–2018: se muestra 2015.' : y > 2019 ? 'Desde 2020 otra fuente (Sentinel-2); los cauces se quedan en 2019.' : '';
+  const ser = USV_SERIES.find(([lim]) => y <= lim);
+  $('#veg-t-src').textContent = 'INEGI ' + ser[2];
+  swap(USV_SERIES.map(([, s]) => 'veg-' + s), S.vegT ? 'veg-' + ser[1] : null);
+  let iL = null, iU = null, iS;
+  if (y <= 2000) { const wy = [...WELD].reverse().find(w => w <= y) ?? 1984; iL = 'img-weld'; iU = gibs('Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual', `${wy}-12-01`, 'GoogleMapsCompatible_Level12', 'jpg'); iS = `Landsat ${wy}, 30 m`; }
+  else if (y >= 2014) {
+    if (!WAYBACK) { iS = 'cargando…'; if (S.imgT) loadWayback(); }
+    else { const w = WAYBACK.find(w => w.date.startsWith(String(y))) || WAYBACK.at(-1); iL = 'img-wb'; iU = `https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/${w.id}/{z}/{y}/{x}`; iS = `Esri ${w.date}`; }
+  } else iS = 'sin imagen de esos años';
+  $('#img-t-src').textContent = iS;
+  swap(['img-weld', 'img-wb'], S.imgT ? iL : null, iU);
+  setRiverFilters();
+}
+let wbLoading = false;
+function loadWayback() {
+  if (wbLoading) return; wbLoading = true;
+  fetch('https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json').then(r => r.json()).then(d => {
+    WAYBACK = Object.entries(d).map(([id, v]) => ({ id, date: (v.itemTitle.match(/\d{4}-\d{2}-\d{2}/) || [''])[0] })).filter(w => w.date).sort((a, b) => a.date.localeCompare(b.date));
+    updateTime();
+  }).catch(() => { $('#img-t-src').textContent = 'no se pudo cargar'; });
+}
+
+const cap = s =>String(s).toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
+const fmt = n => Number(n).toLocaleString('es-MX', { maximumFractionDigits: 1 });
+
+/* ---------------- Interfaz ---------------- */
+const TOGGLE = {
+  rios: ['rios', 'canales'], entubados: ['entubados', 'entubados-halo'], veg: 'veg', riesgo: 'riesgo', sitios: 'sitios',
+  acuif: ['acuif', 'acuif-line'], recarga: 'recarga', pozos: 'pozos', rocas: 'rocas', fallas: 'fallas', relieve: 'relieve'
+};
+function wireUI() {
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => { const on = x === b; x.setAttribute('aria-selected', on); $('#' + x.getAttribute('aria-controls')).hidden = !on; });
+    if (b.id === 't-zona') enterZona();
+  });
+  document.querySelectorAll('input[data-z]').forEach(inp => inp.onchange = () => { if (window.ZONA) zToggle(inp.dataset.z, inp.checked); });
+  $('#z-go').onclick = enterZona;
+  $('#z-back').onclick = () => map.flyTo({ ...AMG, pitch: 0, bearing: 0, duration: 2500 });
+  $('#sun-day').onchange = computeShadows;
+  $('#sun-hour').oninput = computeShadows;
+  document.querySelectorAll('input[data-layer]').forEach(inp => inp.onchange = () => {
+    const id = inp.dataset.layer, on = inp.checked;
+    if (TOGGLE[id]) setVis(TOGGLE[id], on);
+    if (id === 'rocas') $('#leg-rocas').hidden = !on;
+    if (id === 'crec') { S.crec = on; if (on) loadCrec().then(updateTime); }
+    if (id === 'rios-t') S.riosT = on;
+    if (id === 'veg-t') S.vegT = on;
+    if (id === 'img-t') S.imgT = on;
+    if (['crec', 'rios-t', 'veg-t', 'img-t'].includes(id)) updateTime();
+  });
+  $('#rocas-op').oninput = e => map.setPaintProperty('rocas', 'raster-opacity', +e.target.value);
+  const yr = $('#year');
+  yr.oninput = () => { S.year = +yr.value; updateTime(); };
+  let timer = null;
+  $('#play').onclick = e => {
+    if (timer) { clearInterval(timer); timer = null; e.target.textContent = '▶'; return; }
+    if (!S.crec) { $('input[data-layer=crec]').checked = true; $('input[data-layer=crec]').onchange(); }
+    if (S.year >= 2025) S.year = 1984;
+    e.target.textContent = '❚❚';
+    timer = setInterval(() => {
+      if (S.year >= 2025) { clearInterval(timer); timer = null; e.target.textContent = '▶'; return; }
+      S.year++; yr.value = S.year; updateTime();
+    }, 700);
+  };
+  $('#hide').onclick = () => { $('#panel').classList.add('closed'); $('#open-panel').hidden = false; };
+  $('#open-panel').onclick = () => { $('#panel').classList.remove('closed'); $('#open-panel').hidden = true; };
+  $('#info-x').onclick = () => $('#info').hidden = true;
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { $('#info').hidden = true; } });
+  loadCrec().then(updateTime);
+}
+
+/* ---------------- Zona de estudio: Av. Juan Palomar y Arias × Av. Universidad ---------------- */
+const ZC = [-103.42668, 20.70412];
+const ZVIEW = { center: ZC, zoom: 15.3, pitch: 45, bearing: -20 };
+let zonaReady = null;
+function loadZona() {
+  if (zonaReady) return zonaReady;
+  return zonaReady = new Promise((ok, fail) => {
+    const s = document.createElement('script'); s.src = 'data/zona.js';
+    s.onload = () => { try { addZona(); ok(); } catch (e) { fail(e); } };
+    s.onerror = () => { $('#z-status').textContent = 'No se pudo cargar data/zona.js.'; fail(); };
+    document.head.append(s);
+  });
+}
+const kmOf = g => { let k = 0; const ls = g.type === 'LineString' ? [g.coordinates] : g.type === 'MultiLineString' ? g.coordinates : [];
+  for (const l of ls) for (let i = 1; i < l.length; i++) k += Math.hypot((l[i][0] - l[i - 1][0]) * 104.2, (l[i][1] - l[i - 1][1]) * 110.6); return k; };
+const ZL = {   // partida → capas del mapa
+  cauces: ['rios', 'canales', 'entubados', 'entubados-halo'], colectores: ['z-colectores'], microcuencas: ['z-micro', 'z-micro-lbl'],
+  geologia: ['z-geo', 'z-geo-lbl'], agriet: ['z-agriet'], hund: ['z-hund'], arboles: ['z-arboles'], arbriesgo: ['z-arbriesgo'], densidad: ['z-dens'],
+  flora: ['z-flora'], fauna: ['z-fauna'], pozos: ['z-pozos'], riesgo: ['z-riesgo'], sitios: ['z-sitios'], edificios: ['z-edif'], curvas: ['z-curvas', 'z-curvas-lbl'],
+  sombra: ['z-sombra'], paradas: ['z-paradas'], masivo: ['z-masivo', 'z-estaciones']
+};
+const FAUNA_COLORS = { Aves: '#ffe14d', Insecta: '#ff9a1f', Mammalia: '#ff3b2f', Squamata: '#36e0c8', Reptilia: '#36e0c8', Amphibia: '#2f7bff', Arachnida: '#c77dff' };
+function addZona() {
+  const Z = window.ZONA, before = 'nombres', vis = 'none';
+  const add = (id, data) => map.addSource(id, { type: 'geojson', data });
+  const box = Z.box;
+  add('z-box', { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[box.w, box.s], [box.e, box.s], [box.e, box.n], [box.w, box.n], [box.w, box.s]]] } });
+  map.addLayer({ id: 'z-box', type: 'line', source: 'z-box', paint: { 'line-color': '#ffe14d', 'line-width': 2, 'line-dasharray': [4, 3] } }, before);
+  add('z-centro', { type: 'Feature', geometry: { type: 'Point', coordinates: ZC } });
+  map.addLayer({ id: 'z-centro', type: 'circle', source: 'z-centro', paint: { 'circle-radius': 7, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#ffe14d', 'circle-stroke-width': 3 } }, before);
+
+  add('z-geo', Z.geologia);
+  map.addLayer({ id: 'z-geo', type: 'fill', source: 'z-geo', layout: { visibility: vis }, paint: { 'fill-color': ['match', ['get', 'Clave'], 'Qal', '#f9f97f', 'Qt', '#f2e08a', 'Tpl', '#f2a65a', '#e8a0c8'], 'fill-opacity': .5, 'fill-outline-color': '#000' } }, before);
+  map.addLayer({ id: 'z-geo-lbl', type: 'symbol', source: 'z-geo', layout: { visibility: vis, 'text-field': ['concat', ['get', 'Unidad'], ' (', ['get', 'Clave'], ')'], 'text-font': ['Noto Sans Regular'], 'text-size': 12 }, paint: { 'text-color': '#fff', 'text-halo-color': '#000', 'text-halo-width': 1.5 } });
+  add('z-agriet', Z.agrietamiento);
+  map.addLayer({ id: 'z-agriet', type: 'fill', source: 'z-agriet', layout: { visibility: vis }, paint: { 'fill-color': '#ff3b2f', 'fill-opacity': .35, 'fill-outline-color': '#ff3b2f' } }, before);
+  add('z-riesgo', Z.riesgo);
+  map.addLayer({ id: 'z-riesgo', type: 'fill', source: 'z-riesgo', layout: { visibility: vis }, paint: { 'fill-opacity': .6,
+    'fill-color': ['match', ['get', 'nivel'], 'Muy bajo', '#fde0ef', 'Bajo', '#f6b7d9', 'Medio', '#f177be', 'Alto', '#d6249a', 'Muy alto', '#7a0177', '#ccc'] } }, before);
+  add('z-dens', Z.densidadArboles);
+  map.addLayer({ id: 'z-dens', type: 'fill', source: 'z-dens', layout: { visibility: vis }, paint: { 'fill-opacity': .55, 'fill-outline-color': '#fff',
+    'fill-color': ['interpolate', ['linear'], ['coalesce', ['get', 'dens'], 0], 0, '#f7fcb9', 10, '#addd8e', 30, '#31a354', 60, '#006837'] } }, before);
+  add('z-micro', Z.microcuencas);
+  map.addLayer({ id: 'z-micro', type: 'line', source: 'z-micro', layout: { visibility: vis }, paint: { 'line-color': '#fff', 'line-width': 2.5, 'line-dasharray': [2, 2] } }, before);
+  map.addLayer({ id: 'z-micro-lbl', type: 'symbol', source: 'z-micro', layout: { visibility: vis, 'text-field': ['concat', 'Microcuenca ', ['get', 'nombre']], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'symbol-placement': 'line', 'symbol-spacing': 500 }, paint: { 'text-color': '#fff', 'text-halo-color': '#000', 'text-halo-width': 1.5 } });
+  add('z-curvas', Z.curvas);
+  map.addLayer({ id: 'z-curvas', type: 'line', source: 'z-curvas', layout: { visibility: vis }, paint: { 'line-color': '#f2c94c', 'line-width': 1.4 } }, before);
+  map.addLayer({ id: 'z-curvas-lbl', type: 'symbol', source: 'z-curvas', layout: { visibility: vis, 'symbol-placement': 'line', 'text-field': ['concat', ['to-string', ['get', 'ele']], ' m'], 'text-font': ['Noto Sans Regular'], 'text-size': 11 }, paint: { 'text-color': '#f2c94c', 'text-halo-color': '#000', 'text-halo-width': 1.5 } });
+  add('z-sombra', { type: 'FeatureCollection', features: [] });
+  map.addLayer({ id: 'z-sombra', type: 'fill', source: 'z-sombra', layout: { visibility: vis }, paint: { 'fill-color': '#05070a', 'fill-opacity': .45 } }, before);
+  add('z-colectores', Z.colectores);
+  map.addLayer({ id: 'z-colectores', type: 'line', source: 'z-colectores', layout: { visibility: vis, 'line-cap': 'round' }, paint: { 'line-color': '#c77dff', 'line-width': 3.5 } }, before);
+  add('z-masivo', Z.masivo);
+  map.addLayer({ id: 'z-masivo', type: 'line', source: 'z-masivo', layout: { visibility: vis, 'line-cap': 'round' }, paint: { 'line-color': '#ff7a00', 'line-width': 5 } }, before);
+  add('z-edif', Z.edificios);
+  map.addLayer({ id: 'z-edif', type: 'fill-extrusion', source: 'z-edif', layout: { visibility: vis }, paint: {
+    'fill-extrusion-color': ['interpolate', ['linear'], ['get', 'h'], 3, '#e9e4d8', 12, '#d8cdb4', 25, '#c9a66b'], 'fill-extrusion-height': ['get', 'h'], 'fill-extrusion-opacity': .9 } });
+  const pts = (id, data, paint) => { add(id, data); map.addLayer({ id, type: 'circle', source: id, layout: { visibility: vis }, paint }); };
+  pts('z-arboles', { type: 'FeatureCollection', features: Z.arboles.map(c => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: c } })) },
+    { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 14, 1.2, 18, 4], 'circle-color': '#3ddc84', 'circle-opacity': .85 });
+  pts('z-arbriesgo', Z.arbolesRiesgo, { 'circle-radius': 5, 'circle-color': '#0e9f4f', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 });
+  Z.floraGbif.features.push(...Z.floraImeplan.features.map(f => ({ ...f, properties: { esp: f.properties.especie, familia: f.properties.familia, fecha: String(f.properties.ano || ''), fuente: 'IMEPLAN, registros de flora' } })));
+  pts('z-flora', Z.floraGbif, { 'circle-radius': 5, 'circle-color': '#b8f04a', 'circle-stroke-color': '#000', 'circle-stroke-width': 1 });
+  pts('z-fauna', Z.fauna, { 'circle-radius': 5, 'circle-stroke-color': '#000', 'circle-stroke-width': 1,
+    'circle-color': ['match', ['get', 'clase'], ...Object.entries(FAUNA_COLORS).flat(), '#ffffff'] });
+  pts('z-pozos', Z.pozos, { 'circle-radius': 6, 'circle-color': '#2f7bff', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 });
+  pts('z-hund', Z.hundimientos, { 'circle-radius': 6, 'circle-color': '#000', 'circle-stroke-color': '#ff3b2f', 'circle-stroke-width': 2 });
+  pts('z-sitios', Z.sitios, { 'circle-radius': 7, 'circle-color': css('--flood'), 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 });
+  pts('z-paradas', Z.paradas, { 'circle-radius': 5, 'circle-color': '#fff', 'circle-stroke-color': '#000', 'circle-stroke-width': 2 });
+  pts('z-estaciones', Z.estaciones, { 'circle-radius': 7, 'circle-color': '#ff7a00', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 });
+  for (const l of ZCLICK) { map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', l, () => map.getCanvas().style.cursor = ''); }
+  zonaStats(); speciesLists();
+  $('#z-status').textContent = '';
+  document.querySelectorAll('input[data-z]').forEach(inp => { if (inp.checked) zToggle(inp.dataset.z, true); });
+}
+function zToggle(id, on) {
+  if (id === 'cauces') { setVis(ZL.cauces, on); return; }
+  setVis(ZL[id], on);
+  if (id === 'edificios' && on && map.getPitch() < 30) map.easeTo({ pitch: 55, duration: 900 });
+  if (id === 'sombra' && on) computeShadows();
+}
+const fmtKm = k => k < 1 ? Math.round(k * 1000) + ' m' : k.toFixed(1) + ' km';
+function zonaStats() {
+  const Z = window.ZONA;
+  const byCond = {}; for (const f of Z.cauces.features) byCond[f.properties.cond] = (byCond[f.properties.cond] || 0) + kmOf(f.geometry);
+  $('#zs-cauces').textContent = Object.entries(byCond).sort((a, b) => b[1] - a[1]).map(([c, k]) => `${c}: ${fmtKm(k)}`).join(' · ');
+  const col = Z.colectores.features.reduce((s, f) => s + kmOf(f.geometry), 0);
+  const sis = Z.hidrogeo.features[0]?.properties;
+  $('#zs-hidro').textContent = `${fmtKm(col)} de colectores en el recuadro. Microcuencas: ${Z.microcuencas.features.map(f => f.properties.nombre).join(', ')}.` + (sis ? ` Sistema hidrogeológico: ${Object.values(sis)[0]}.` : '');
+  $('#zs-geo').textContent = `Unidades: ${[...new Set(Z.geologia.features.map(f => `${f.properties.Unidad} (${f.properties.Época || f.properties.Periodo})`))].join(', ')}. ${Z.agrietamiento.features.length} zonas susceptibles a agrietamiento y ${Z.hundimientos.features.length} hundimientos registrados alrededor.`;
+  $('#zs-pozos').textContent = `${Z.pozos.features.length} pozos concesionados en un radio de ~4 km; ninguno dentro del recuadro. La capa de pozos SIAPA 2023 no estaba disponible.`;
+  const niv = {}; for (const f of Z.riesgo.features) niv[f.properties.nivel] = (niv[f.properties.nivel] || 0) + 1;
+  const cerca = Z.sitios.features.filter(f => Math.hypot((f.geometry.coordinates[0] - ZC[0]) * 104.2, (f.geometry.coordinates[1] - ZC[1]) * 110.6) < 1.5);
+  $('#zs-inun').textContent = `${cerca.length} ${cerca.length === 1 ? 'sitio recurrente' : 'sitios recurrentes'} a menos de 1.5 km del cruce` + (cerca.length ? ` (${cerca.map(f => f.properties.colonia_o_referencia).filter(Boolean).slice(0, 4).join('; ')})` : '') + '.';
+  const hs = Z.edificios.features.map(f => f.properties.h).sort((a, b) => a - b);
+  const curv = Z.curvas.features.map(f => f.properties.ele).filter(Boolean);
+  $('#zs-relieve').textContent = `${hs.length.toLocaleString('es-MX')} edificios; altura estimada ${hs[0]}–${hs.at(-1)} m (mediana ${hs[hs.length >> 1]} m, por celda de ~90 m).` + (curv.length ? ` Elevación ${Math.min(...curv)}–${Math.max(...curv)} m s.n.m.` : '');
+  const lineas = [...new Set(Z.masivo.features.map(f => f.properties.nombre_linea).filter(Boolean))];
+  $('#zs-trans').textContent = `${Z.paradas.features.length} paradas en el recuadro.` + (lineas.length ? ` Líneas: ${lineas.join(', ')}.` : '');
+}
+function speciesLists() {
+  const Z = window.ZONA;
+  const count = (feats, key) => { const m = new Map(); for (const f of feats) { const k = f.properties[key]; if (k) m.set(k, (m.get(k) || 0) + 1); } return [...m].sort((a, b) => b[1] - a[1]); };
+  const btns = (list, layer) => list.map(([sp, n]) => `<button type="button" data-sp="${esc(sp)}" data-l="${layer}"><i>${esc(sp)}</i><b>${n}</b></button>`).join('');
+  const fl = count(Z.floraGbif.features, 'esp'), ar = count(Z.arbolesRiesgo.features, 'esp');
+  $('#zl-flora').innerHTML = `<h5>Árboles con especie identificada (${ar.length} especies)</h5>${btns(ar, 'z-arbriesgo')}<h5>Registros de plantas (${fl.length} especies)</h5>${btns(fl, 'z-flora')}`;
+  const byClass = {}; for (const f of Z.fauna.features) (byClass[f.properties.clase || 'Otra'] ||= []).push(f);
+  const classes = Object.entries(byClass).sort((a, b) => b[1].length - a[1].length);
+  $('#zc-fauna').innerHTML = classes.map(([c, fs]) => `<span><i style="background:${FAUNA_COLORS[c] || '#fff'}"></i>${esc(CLASE_ES[c] || c)} ${new Set(fs.map(f => f.properties.esp)).size}</span>`).join('');
+  $('#zl-fauna').innerHTML = classes.map(([c, fs]) => `<h5>${esc(CLASE_ES[c] || c)}</h5>${btns(count(fs, 'esp'), 'z-fauna')}`).join('');
+  document.querySelectorAll('.splist').forEach(el => el.onclick = e => {
+    const b = e.target.closest('[data-sp]'); if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    el.querySelectorAll('[data-sp]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    for (const l of ['z-flora', 'z-fauna', 'z-arbriesgo']) map.setFilter(l, null);
+    if (on) {
+      b.setAttribute('aria-pressed', 'true'); map.setFilter(b.dataset.l, ['==', ['get', 'esp'], b.dataset.sp]);
+      const key = { 'z-flora': 'flora', 'z-fauna': 'fauna', 'z-arbriesgo': 'arbriesgo' }[b.dataset.l];
+      const inp = $(`input[data-z=${key}]`); if (!inp.checked) { inp.checked = true; zToggle(key, true); }
+    }
+  });
+}
+const CLASE_ES = { Aves: 'Aves', Insecta: 'Insectos', Mammalia: 'Mamíferos', Squamata: 'Reptiles', Reptilia: 'Reptiles', Amphibia: 'Anfibios', Arachnida: 'Arácnidos', Gastropoda: 'Caracoles', Actinopterygii: 'Peces', Diplopoda: 'Milpiés', Chilopoda: 'Ciempiés', Malacostraca: 'Cochinillas y crustáceos', Clitellata: 'Lombrices', Otra: 'Otros' };
+
+// Posición del sol (algoritmo de SunCalc, V. Agafonkin, BSD) y sombras por envolvente convexa
+function sunPosition(date, lat, lng) {
+  const rad = Math.PI / 180, d = date.valueOf() / 86400000 - 0.5 + 2440588 - 2451545, e = rad * 23.4397;
+  const M = rad * (357.5291 + 0.98560028 * d), C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  const L = M + C + rad * 102.9372 + Math.PI;
+  const dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.sin(L) * Math.cos(e), Math.cos(L));
+  const lw = rad * -lng, phi = rad * lat, H = rad * (280.16 + 360.9856235 * d) - lw - ra;
+  return { azimuth: Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi)),   // desde el sur, hacia el oeste
+    altitude: Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H)) };
+}
+function hull(pts) {
+  pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const p of pts) { while (lo.length > 1 && cross(lo.at(-2), lo.at(-1), p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of pts.reverse()) { while (up.length > 1 && cross(up.at(-2), up.at(-1), p) <= 0) up.pop(); up.push(p); }
+  const h = lo.slice(0, -1).concat(up.slice(0, -1)); h.push(h[0]); return h;
+}
+function sunDate() {
+  const v = $('#sun-day').value, h = +$('#sun-hour').value, now = new Date();
+  const [mo, da] = v === 'hoy' ? [now.getUTCMonth() + 1, now.getUTCDate()] : v.split('-').map(Number);
+  return new Date(Date.UTC(now.getUTCFullYear(), mo - 1, da, Math.floor(h) + 6, Math.round((h % 1) * 60)));  // Guadalajara: UTC−6 todo el año
+}
+function computeShadows() {
+  const h = +$('#sun-hour').value; $('#sun-hour-lbl').textContent = `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+  if (!window.ZONA || !map.getSource('z-sombra')) return;
+  const { azimuth, altitude } = sunPosition(sunDate(), ZC[1], ZC[0]);
+  const deg = 180 / Math.PI, compass = ((azimuth * deg + 180) % 360 + 360) % 360;
+  if (altitude <= 0.02) { map.getSource('z-sombra').setData({ type: 'FeatureCollection', features: [] }); $('#zs-sol').textContent = 'El sol está bajo el horizonte.'; return; }
+  const k = 1 / Math.tan(altitude), sx = Math.sin(azimuth) / (111320 * Math.cos(ZC[1] * Math.PI / 180)), sy = Math.cos(azimuth) / 110574;
+  const feats = window.ZONA.edificios.features.map(f => {
+    const L = f.properties.h * k, ring = f.geometry.coordinates[0];
+    return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [hull(ring.concat(ring.map(([x, y]) => [x + L * sx, y + L * sy])))] } };
+  });
+  map.getSource('z-sombra').setData({ type: 'FeatureCollection', features: feats });
+  $('#zs-sol').textContent = `Sol a ${Math.round(altitude * deg)}° de altura, desde el ${rumbo(compass)}. Un edificio de 10 m proyecta ${Math.round(10 * k)} m de sombra. Alturas estimadas: la sombra es aproximada.`;
+}
+const rumbo = a => ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'][Math.round(a / 45) % 8];
+const ZCLICK = ['z-arbriesgo', 'z-flora', 'z-fauna', 'z-pozos', 'z-sitios', 'z-hund', 'z-paradas', 'z-estaciones', 'z-masivo', 'z-colectores', 'z-agriet', 'z-geo', 'z-riesgo', 'z-dens', 'z-edif'];
+function zonaInfo(f) {
+  const p = f.properties, L = f.layer.id;
+  const T = {
+    'z-arbriesgo': () => [`Árbol · censo 2022`, p.comun || p.esp, [['Especie', p.esp], ['Familia', p.familia], ['Origen', p.origen], ['Endemismo', p.endemismo], ['NOM-059-SEMARNAT', p.nom059], ['Lista Roja IUCN', p.iucn]]],
+    'z-flora': () => [`Planta · ${p.fuente || 'GBIF'}`, p.esp, [['Familia', p.familia], ['Fecha', p.fecha], ['IUCN', p.iucn]]],
+    'z-fauna': () => [`${CLASE_ES[p.clase] || p.clase || 'Animal'} · ${p.fuente || 'GBIF'}`, p.esp, [['Orden', p.orden], ['Familia', p.familia], ['Fecha', p.fecha], ['IUCN', p.iucn], ['GBIF', p.id]]],
+    'z-pozos': () => ['Pozo concesionado · CONAGUA', p.titular, [['Uso', p.uso], ['Título', p.titulo], ['Localidad', p.localidad], ['Fuente', p.fuente]]],
+    'z-sitios': () => ['Sitio recurrente de inundación · IMEPLAN 2025', p.colonia_o_referencia || 'Sitio', [['Dirección', p.direccion_del_sitio], ['Microcuenca', p.microcuenca], ['Origen', p.origen_de_inundacion], ['Mecanismo', p.mecanismo_de_inundacion], ['Nivel máximo', p.nivel_maximo_de_inundacion], ['Prioridad', p.nivel_de_prioridad]]],
+    'z-hund': () => ['Hundimiento · IMEPLAN', p.nombre_comun || 'Hundimiento', [['Detalle', p.detalles_del_evento], ['Fecha', p.fecha_del_evento], ['Fuente', p.fuente]]],
+    'z-paradas': () => ['Parada de transporte público · IMEPLAN', p.tipo_de_parada || 'Parada', [['Mobiliario', p.mobiliario], ['Iluminación', p.iluminacion], ['Banqueta', p.banqueta], ['Vegetación', p.vegetacion]]],
+    'z-estaciones': () => ['Estación de transporte masivo', p.nombre || p.nombre_estacion || p.estacion || 'Estación', Object.entries(p).slice(0, 6)],
+    'z-masivo': () => ['Transporte masivo · IMEPLAN 2024', p.nombre_linea, [['Sistema', p.tipo_sistema], ['Estado', p.estado_actual]]],
+    'z-colectores': () => ['Drenaje', p.tipo || 'Colector', [['Diámetro', p.diam], ['Fuente', p.fuente]]],
+    'z-agriet': () => ['Peligro geológico', p.nombre_comun, [['Detalle', p.detalles_del_evento], ['Fuente', p.fuente]]],
+    'z-geo': () => ['Unidad geológica', `${p.Unidad} (${p.Clave})`, [['Periodo', p.Periodo], ['Época', p.Época]]],
+    'z-riesgo': () => ['IMEPLAN · riesgo de inundación 2021', `Riesgo ${String(p.nivel).toLowerCase()}`, [['Superficie', fmt(p.ha) + ' ha']]],
+    'z-dens': () => ['Arbolado por colonia · IMEPLAN 2022', p.colonia, [['Árboles', fmt(p.arboles)], ['Superficie', fmt(p.ha) + ' ha'], ['Árboles por ha', fmt(p.dens)], ['Población', fmt(p.pob)]]],
+    'z-edif': () => ['Edificio · huella Microsoft', 'Altura estimada ' + p.h + ' m', [['Altura', 'promedio de la celda de ~90 m (GHSL 2018), no medida en este edificio']]],
+  }[L];
+  if (!T) return false;
+  const [k, h, rows] = T();
+  showInfo(`<span class="k">${esc(k)}</span><h4>${esc(h)}</h4><table>${rows.map(([a, b]) => row(a, b)).join('')}</table>`);
+  return true;
+}
+function enterZona() {
+  map.flyTo({ ...ZVIEW, duration: 2500, essential: true });
+  loadZona().catch(() => {});
+}
+
+/* ---------------- Clics ---------------- */
+function showInfo(html) { $('#info-body').innerHTML = html; $('#info').hidden = false; }
+const row = (k, v) => v === '' || v == null ? '' : `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`;
+const COND_TXT = { 0: 'Cauce natural', 1: 'Cauce intervenido', 2: 'Cauce desaparecido', 3: 'Canal' };
+const CLICKABLE = ['sitios', 'pozos', 'entubados', 'rios', 'canales', 'riesgo', 'acuif'];
+function wireClicks() {
+  for (const l of CLICKABLE) { map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; }); }
+  map.on('click', e => {
+    const zl = ZCLICK.filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
+    if (zl.length) { const zf = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: zl })[0]; if (zf && zonaInfo(zf)) return; }
+    const layers = CLICKABLE.filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
+    const f = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers })[0];
+    if (!f) return;
+    const p = f.properties, L = f.layer.id;
+    if (L === 'sitios') return showInfo(`<span class="k">Sitio recurrente de inundación · IMEPLAN 2025</span><h4>${esc(p.colonia_o_referencia || p.direccion_del_sitio || 'Sitio')}</h4>
+      <table>${row('Dirección', p.direccion_del_sitio)}${row('Municipio', p.municipio)}${row('Microcuenca', p.microcuenca)}${row('Origen', p.origen_de_inundacion)}
+      ${row('Mecanismo', p.mecanismo_de_inundacion)}${row('Afecta a', p.sistema_afectable)}${row('Nivel máximo', p.nivel_maximo_de_inundacion)}${row('Registros hasta 2024', p.registros)}${row('Prioridad', p.nivel_de_prioridad)}</table>`);
+    if (L === 'pozos') return showInfo(`<span class="k">Pozo de monitoreo · CONAGUA</span><h4>${esc(p.nom_sitio)}</h4>
+      <table>${row('Acuífero', p.nom_acuif)}${row('Sólidos disueltos', p.cal_sdt_sa)}${row('Dureza', p.cal_dur)}${row('Fluoruros', p.cal_fluo)}${row('Nitratos', p.cal_n_no3)}${row('Coliformes fecales', p.cal_colife)}${row('Arsénico', p.cal_as)}${row('Periodo', p.periodo)}</table>`);
+    if (L === 'riesgo') return showInfo(`<span class="k">IMEPLAN · Atlas metropolitano 2021</span><h4>Riesgo de inundación ${p.r === 2 ? 'muy alto' : 'alto'}</h4><table>${row('Superficie', fmt(p.ha) + ' ha')}</table>`);
+    if (L === 'acuif') return showInfo(`<span class="k">Acuífero ${esc(p.clave_del_acuifero)} · CONAGUA</span><h4>${esc(cap(p.nombre_del_acuifero))}</h4>
+      <span class="tag ${p.condicion_del_acuifero === 'DÉFICIT' ? 'bad' : ''}">${esc(p.condicion_del_acuifero === 'DÉFICIT' ? 'en déficit' : 'con disponibilidad')}</span>
+      <table>${row('Recarga media anual', fmt(p.recarga_media_anual) + ' hm³')}${row('− Descarga natural comprometida', fmt(p.descarga_natural_comprometida) + ' hm³')}
+      ${row('− Extracción', fmt(p.volumen_de_extraccion_de_aguas_subterraneas) + ' hm³')}${row('= Disponibilidad', fmt(p.disponibilidad_media_anual_negativa || p.disponibilidad_media_anual_positiva) + ' hm³')}</table>
+      <p class="note">hm³ = millones de m³ al año. La descarga comprometida es el agua que debe seguir saliendo a manantiales y ríos.</p>`);
+    const nm = p.n ? `<h4>${esc(p.n)}</h4>` : `<h4>${COND_TXT[p.c]}</h4>`;
+    showInfo(`<span class="k">${p.n ? COND_TXT[p.c] + ' · ' : ''}IMEPLAN</span>${nm}
+      <table>${row('Estado', COND_TXT[p.c])}${p.c === 1 || p.c === 2 ? row('La ciudad lo alcanzó', p.u ? (p.u === 1985 ? '1985 o antes' : String(p.u)) : 'sigue fuera de la mancha urbana') : ''}</table>
+      ${p.c === 2 ? '<p>Existía en las ortofotos de 1944–1971 y hoy no corre en superficie: entubado, rellenado o convertido en calle. En lluvias el agua sigue buscando este camino.</p>' : ''}`);
+  });
+}
+</script>
+</body>
+</html>
