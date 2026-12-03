@@ -222,6 +222,15 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
       <div class="zstat" id="rs-stat" style="margin-left:0"></div>
     </div>
     <div class="group">
+      <h3>Red de agua potable</h3>
+      <label class="layer"><input type="checkbox" data-w="edad"><span class="sw poly" style="background:linear-gradient(90deg,#e0f7ff,#38c6f4,#1d4ed8,#0b2a6b)"></span>
+        <span>Antigüedad de la red de agua<small>SIAPA 2022, vía IMEPLAN · años de la tubería por zona</small></span></label>
+      <div class="chips"><span><i style="background:#e0f7ff"></i>0–12 años</span><span><i style="background:#9be7ff"></i>13–32</span><span><i style="background:#38c6f4"></i>33–52</span><span><i style="background:#1d4ed8"></i>53–72</span><span><i style="background:#0b2a6b"></i>73–92</span><span><i style="background:#ff2bd6"></i>autoabasto (sin SIAPA)</span></div>
+      <label class="layer"><input type="checkbox" data-w="lineas"><span class="sw line" style="border-color:#00e5ff"></span>
+        <span>Acueductos y líneas principales<small>SIAPA 2018 · incluye Chapala–Guadalajara y Acuaférico</small></span></label>
+      <div class="zstat" id="ws-stat" style="margin-left:0"></div>
+    </div>
+    <div class="group">
       <h3>Acuífero</h3>
       <label class="layer"><input type="checkbox" data-layer="acuif"><span class="sw poly" style="border-color:var(--aq);border-style:dashed"></span>
         <span>Acuíferos y su balance<small>CONAGUA (vía IMEPLAN) · clic para ver recarga vs. extracción</small></span></label>
@@ -326,7 +335,6 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
       <div class="chips"><span><i style="background:#ff2bd6"></i>autoabasto (sin SIAPA)</span><span><i style="background:#9be7ff"></i>0–12 años</span><span><i style="background:#2f7bff"></i>13–32</span><span><i style="background:#0b2a6b"></i>33–52</span></div>
       <label class="layer"><input type="checkbox" data-z="ageb"><span class="sw poly" style="background:linear-gradient(90deg,#f2f0f7,#6a51a3)"></span><span>Población por AGEB y viviendas sin agua entubada<small>INEGI, Censo 2020</small></span></label>
       <div class="zstat" id="zs-suelo"></div>
-      <p class="note"><b>Precio por m²:</b> no encontré datos abiertos y georreferenciados del valor del suelo para esta zona. El catastro de Zapopan publica tablas de valores unitarios por zona en su Ley de Ingresos, pero en PDF, sin mapa. <b>Consumo de agua:</b> SIAPA no publica consumo por colonia. Aquí se ven los datos que sí existen: quién abastece, la antigüedad de la red y la población.</p>
     </details>
     <details class="part"><summary>Paradas de autobús y Macrobús</summary>
       <label class="layer"><input type="checkbox" data-z="paradas"><span class="sw dot" style="background:#fff"></span><span>Paradas de transporte público<small>IMEPLAN, estrategia de paradas 2024</small></span></label>
@@ -339,7 +347,7 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
   </div>
 
   <details class="sources"><summary>Fuentes</summary>
-    <p class="credit">Cauces: IMEPLAN, "Estado de los cauces" y cauces desaparecidos POTmet (SIGmetro). Inundación: IMEPLAN, riesgo de inundación 2021 y sitios recurrentes 2025. Acuíferos: CONAGUA, disponibilidad publicada en el DOF, vía IMEPLAN. Pozos de monitoreo: CONAGUA 2012–2018; pozos de abasto: SIAPA y organismos municipales 2020–2023, vía IMEPLAN. Recarga relativa y sistemas hidrogeológicos: Estudio de Hidrología Subterránea del AMG 2023, vía IMEPLAN; áreas prioritarias de infiltración: IMEPLAN 2021. Unidades geológicas: Atlas de riesgos, vía IMEPLAN. Vegetación, unidades geohidrológicas y fallas: INEGI (servicio WMS, descargado 2026-12-02 y recoloreado para leerse sobre el satélite). Huella urbana: DLR WSF Evolution y WSF 2019; Esri/Impact Observatory Sentinel-2 2020–2025. Imagen, calles y nombres: Esri, Maxar, Earthstar Geographics; Landsat WELD (NASA GIBS). Relieve: Mapzen/AWS Terrain Tiles. Incendios: IMEPLAN 2008–2023 y Protección Civil Jalisco 2024–2025; predios incendiados con urbanización: IMEPLAN, inventario 2023, con zonificación y cobertura forestal de CONAFOR. Zona: uso de suelo del Plan Parcial de Desarrollo Urbano de Zapopan, red de agua SIAPA y Censo INEGI 2020, vía IMEPLAN. Tormentas, granizo, hundimientos, susceptibilidad del suelo, sequía, temperatura superficial y estaciones meteorológicas: IMEPLAN (inventario de peligros y Observatorio Hidrometeorológico); lluvia extrema: CONAGUA-SMN; densidad de rayos: NASA GHRC, satélite LIS 1998–2013. Algunos acentos de los sitios de inundación venían dañados desde el servidor y se repararon con un diccionario.</p>
+    <p class="credit">Cauces: IMEPLAN, "Estado de los cauces" y cauces desaparecidos POTmet (SIGmetro). Inundación: IMEPLAN, riesgo de inundación 2021 y sitios recurrentes 2025. Acuíferos: CONAGUA, disponibilidad publicada en el DOF, vía IMEPLAN. Pozos de monitoreo: CONAGUA 2012–2018; pozos de abasto: SIAPA y organismos municipales 2020–2023, vía IMEPLAN. Recarga relativa y sistemas hidrogeológicos: Estudio de Hidrología Subterránea del AMG 2023, vía IMEPLAN; áreas prioritarias de infiltración: IMEPLAN 2021. Unidades geológicas: Atlas de riesgos, vía IMEPLAN. Vegetación, unidades geohidrológicas y fallas: INEGI (servicio WMS, descargado 2026-12-02 y recoloreado para leerse sobre el satélite). Huella urbana: DLR WSF Evolution y WSF 2019; Esri/Impact Observatory Sentinel-2 2020–2025. Imagen, calles y nombres: Esri, Maxar, Earthstar Geographics; Landsat WELD (NASA GIBS). Relieve: Mapzen/AWS Terrain Tiles. Incendios: IMEPLAN 2008–2023 y Protección Civil Jalisco 2024–2025; predios incendiados con urbanización: IMEPLAN, inventario 2023, con zonificación y cobertura forestal de CONAFOR. Red de agua potable (antigüedad 2022, acueductos 2018): SIAPA, vía IMEPLAN. Zona: uso de suelo del Plan Parcial de Desarrollo Urbano de Zapopan y Censo INEGI 2020, vía IMEPLAN. Tormentas, granizo, hundimientos, susceptibilidad del suelo, sequía, temperatura superficial y estaciones meteorológicas: IMEPLAN (inventario de peligros y Observatorio Hidrometeorológico); lluvia extrema: CONAGUA-SMN; densidad de rayos: NASA GHRC, satélite LIS 1998–2013. Algunos acentos de los sitios de inundación venían dañados desde el servidor y se repararon con un diccionario.</p>
   </details>
 </aside>
 <button type="button" class="open-panel" id="open-panel" hidden>Capas</button>
@@ -590,6 +598,11 @@ function wireUI() {
   $('#h-metro').onclick = () => map.flyTo({ ...AMG, pitch: 0, bearing: 0, duration: 2500 });
   $('#sun-day').onchange = computeShadows;
   $('#sun-hour').oninput = computeShadows;
+  // red de agua potable
+  document.querySelectorAll('input[data-w]').forEach(inp => inp.onchange = async () => {
+    if (inp.checked) $('#ws-stat').textContent = 'Cargando…';
+    await loadRed(); setVis(WL[inp.dataset.w], inp.checked);
+  });
   // subsuelo y geología
   document.querySelectorAll('input[data-s]').forEach(inp => inp.onchange = async () => {
     const k = inp.dataset.s; await loadSubsuelo(); setVis(SL[k], inp.checked);
@@ -949,6 +962,35 @@ function riesgoInfo(f) {
   return true;
 }
 
+/* ---------------- Red de agua potable (toda la metrópoli) ---------------- */
+const EDAD_COLOR = ['case', ['==', ['get', 'quien'], 'Zona de Autoabasto'], '#ff2bd6', ['==', ['get', 'min'], null], '#888888',
+  ['step', ['get', 'min'], '#e0f7ff', 13, '#9be7ff', 33, '#38c6f4', 53, '#1d4ed8', 73, '#0b2a6b']];
+let redReady = null;
+function loadRed() {
+  return redReady ||= loadScript('data/red_agua.js').then(() => {
+    const W = window.RED_AGUA, none = { visibility: 'none' };
+    map.addSource('w-edad', { type: 'geojson', data: W.edad });
+    map.addLayer({ id: 'w-edad', type: 'fill', source: 'w-edad', layout: none, paint: { 'fill-color': EDAD_COLOR, 'fill-opacity': .6, 'fill-outline-color': '#fff' } }, 'calles');
+    map.addSource('w-lineas', { type: 'geojson', data: W.lineas });
+    map.addLayer({ id: 'w-lineas-halo', type: 'line', source: 'w-lineas', layout: { ...none, 'line-cap': 'round' }, paint: { 'line-color': '#000', 'line-width': 5, 'line-opacity': .5 } });
+    map.addLayer({ id: 'w-lineas', type: 'line', source: 'w-lineas', layout: { ...none, 'line-cap': 'round' }, paint: { 'line-color': '#00e5ff', 'line-width': 3 } });
+    map.addLayer({ id: 'w-lineas-lbl', type: 'symbol', source: 'w-lineas', minzoom: 11, filter: ['!=', ['get', 'nombre'], 'Acueducto'],
+      layout: { ...none, 'symbol-placement': 'line', 'text-field': ['get', 'nombre'], 'text-font': ['Noto Sans Regular'], 'text-size': 11, 'symbol-spacing': 600 },
+      paint: { 'text-color': '#00e5ff', 'text-halo-color': '#000', 'text-halo-width': 1.5 } });
+    for (const l of ['w-edad', 'w-lineas']) { map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', l, () => map.getCanvas().style.cursor = ''); }
+    const viejas = W.edad.features.filter(f => f.properties.min >= 53).length, auto = W.edad.features.filter(f => f.properties.quien === 'Zona de Autoabasto').length;
+    $('#ws-stat').textContent = `${W.edad.features.length} zonas de red: ${viejas} con tubería de más de 50 años y ${auto} de autoabasto, donde el agua sale de pozos propios y no de SIAPA.`;
+  });
+}
+const WL = { edad: ['w-edad'], lineas: ['w-lineas-halo', 'w-lineas', 'w-lineas-lbl'] };
+function redInfo(f) {
+  const p = f.properties;
+  if (f.layer.id === 'w-edad') showInfo(`<span class="k">Red de agua potable · SIAPA 2022</span><h4>${p.quien === 'Zona de Autoabasto' ? 'Zona de autoabasto' : p.edad ? `Tubería de ${p.edad} años` : 'Red SIAPA'}</h4>
+    <table>${row('Opera', p.quien)}${row('Antigüedad', p.edad ? p.edad + ' años' : 'sin dato')}${row('Qué significa', p.quien === 'Zona de Autoabasto' ? 'SIAPA no abastece: el agua sale de pozos propios del fraccionamiento o desarrollo' : p.min >= 53 ? 'tubería de más de 50 años: en general, mayor riesgo de fugas' : '')}${row('Fuente', p.fuente)}</table>`);
+  else showInfo(`<span class="k">Red principal de agua · SIAPA 2018</span><h4>${esc(p.nombre || p.tipo)}</h4><table>${row('Tipo', p.tipo)}${row('Diámetro', p.diam)}${row('Fuente', p.fuente)}</table>`);
+  return true;
+}
+
 /* ---------------- Subsuelo: recarga, pozos y geología ---------------- */
 const GEO_UNITS = [   // [unidad, color, cómo deja pasar el agua (descripción general del tipo de roca)]
   ['Aluvión', '#f7e98e', 'Sedimentos sueltos (arena, grava, limo) de río: muy permeables, el agua se infiltra con facilidad.'],
@@ -1060,8 +1102,10 @@ function wireClicks() {
   map.on('click', async e => {
     const zl = ZCLICK.filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
     if (zl.length) { const zf = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: zl })[0]; if (zf && zonaInfo(zf)) return; }
+    const wl = ['w-lineas', 'w-edad'].filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
     const sl = ['s-pozfuera', 's-pozabasto', 's-sistemas', 's-geo'].filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
     if (sl.length) { const sf = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: sl })[0]; if (sf && sf.layer.id !== 's-geo' && subsueloInfo(sf)) return; }
+    if (wl.length) { const wf = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: wl })[0]; if (wf && (wf.layer.id === 'w-lineas' || !sl.length)) return redInfo(wf); }
     const rl = RCLICK.filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
     if (rl.length) { const rf = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: rl })[0]; if (rf && riesgoInfo(rf)) return; }
     const layers = ['urbanizados', 'incendios-pt', 'incendios', ...CLICKABLE].filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
