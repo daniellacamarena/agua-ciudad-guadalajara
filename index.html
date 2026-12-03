@@ -23,6 +23,9 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 .panel header{padding:10px 14px 8px;border-bottom:2px solid var(--ink);display:flex;align-items:flex-start;gap:8px}
 .panel h1{margin:0;font-size:1.3rem;letter-spacing:.03em;text-transform:uppercase;line-height:1.05;flex:1}
 .hide{border:2px solid var(--ink);padding:2px 8px;font-family:var(--mono);font-size:.7rem;font-weight:600}
+.hbtns{display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.hide.go{background:var(--urban)}
+.hide.go:hover{background:var(--ink);color:var(--urban)}
 .open-panel{position:fixed;z-index:2;top:12px;left:12px;padding:6px 12px;font-weight:700;text-transform:uppercase;font-size:.82rem;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:2px solid var(--ink)}
 .tabs #t-zona{background:var(--urban)}
@@ -111,7 +114,11 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
 <aside class="panel" id="panel" aria-label="Capas del mapa">
   <header>
     <h1>Agua y ciudad · Guadalajara</h1>
-    <button type="button" class="hide" id="hide" aria-controls="panel">Ocultar</button>
+    <div class="hbtns">
+      <button type="button" class="hide go" id="h-zona" title="Ir al cruce de Av. Juan Palomar y Arias y Av. Universidad">◎ Zona</button>
+      <button type="button" class="hide go" id="h-metro" title="Ver toda la zona metropolitana">⤢ Metrópoli</button>
+      <button type="button" class="hide" id="hide" aria-controls="panel">Ocultar</button>
+    </div>
   </header>
   <div class="tabs" role="tablist">
     <button role="tab" id="t-rios" aria-selected="true" aria-controls="p-rios">Ríos<small>y vegetación</small></button>
@@ -218,30 +225,46 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
       <h3>Acuífero</h3>
       <label class="layer"><input type="checkbox" data-layer="acuif"><span class="sw poly" style="border-color:var(--aq);border-style:dashed"></span>
         <span>Acuíferos y su balance<small>CONAGUA (vía IMEPLAN) · clic para ver recarga vs. extracción</small></span></label>
+      <label class="layer"><input type="checkbox" data-s="sistemas"><span class="sw poly" style="border-color:#00e5ff"></span>
+        <span>Sistemas hidrogeológicos<small>Estudio de Hidrología Subterránea del AMG 2023 · 6 sistemas</small></span></label>
+      <label class="layer"><input type="checkbox" data-s="recargarel"><span class="sw poly" style="background:linear-gradient(90deg,#fde725,#5ec962,#21918c,#3b528b,#440154)"></span>
+        <span>Cuánta agua llega al acuífero<small>recarga relativa · Estudio de Hidrología Subterránea del AMG 2023 · clic para ver el grado</small></span></label>
+      <img class="legimg" id="leg-recargarel" src="https://geoserver2.imeplan.mx/geoserver/sigmetro/wms?service=WMS&version=1.1.1&request=GetLegendGraphic&format=image/png&layer=sigmetro:amg_recarga_relativa_geo" alt="Leyenda de recarga relativa: poco significativa, baja, moderada, alta, muy alta" hidden>
+      <label class="layer"><input type="checkbox" data-s="infiltr"><span class="sw poly" style="background:linear-gradient(90deg,#3b528b,#21918c)"></span>
+        <span>Áreas prioritarias para infiltrar<small>IMEPLAN 2021 · suelo y vegetación que dejan pasar el agua</small></span></label>
+      <img class="legimg" id="leg-infiltr" src="https://geoserver2.imeplan.mx/geoserver/sigmetro/wms?service=WMS&version=1.1.1&request=GetLegendGraphic&format=image/png&layer=sigmetro:amg_areas_prioritarias_infiltracion_2021g" alt="Leyenda de áreas prioritarias de infiltración: alta y media" hidden>
       <label class="layer"><input type="checkbox" data-layer="recarga"><span class="sw poly" style="background:#1d4ed8"></span>
-        <span>Dónde el suelo guarda agua<small>INEGI · unidades geohidrológicas</small></span></label>
-      <div class="chips"><span><i style="background:#1d4ed8"></i>rendimiento alto &gt;40 l/s</span><span><i style="background:#3b9cf5"></i>medio</span><span><i style="background:#8fd3ff"></i>bajo</span><span><i style="background:#9a9a9a"></i>poco potencial</span></div>
+        <span>Cuánta agua da un pozo según el suelo<small>INEGI · unidades geohidrológicas, litros por segundo</small></span></label>
+      <div class="chips"><span><i style="background:#1d4ed8"></i>alto &gt;40 l/s</span><span><i style="background:#3b9cf5"></i>medio 10–40</span><span><i style="background:#8fd3ff"></i>bajo &lt;10</span><span><i style="background:#b9b9b9"></i>posibilidades medias</span><span><i style="background:#6f6f6f"></i>bajas</span></div>
+    </div>
+    <div class="group">
+      <h3>Pozos</h3>
+      <label class="layer"><input type="checkbox" data-s="pozabasto"><span class="sw dot" style="background:#00e5ff"></span>
+        <span>Pozos que abastecen colonias<small>SIAPA y organismos municipales 2020–2023 · 581 pozos</small></span></label>
+      <label class="layer"><input type="checkbox" data-s="pozfuera"><span class="sw dot" style="background:#ff3b2f"></span>
+        <span>Pozos con agua fuera de norma<small>IMEPLAN · 24 pozos muestreados</small></span></label>
       <label class="layer"><input type="checkbox" data-layer="pozos"><span class="sw dot" style="background:#7b4fb0"></span>
-        <span>Pozos de monitoreo<small>CONAGUA 2012–2018 · calidad del agua</small></span></label>
+        <span>Pozos de monitoreo de CONAGUA<small>red nacional de calidad del agua subterránea, 2012–2018</small></span></label>
+      <div class="zstat" id="ss-stat" style="margin-left:0"></div>
     </div>
     <details class="how"><summary>Cómo leerlo</summary>
-      <p>Las zonas azul intenso son material no consolidado (arenas, gravas, pómez) que rinde más de 40 litros por segundo: ahí el acuífero se recarga y se explota. Construir y pavimentar encima reduce la infiltración y concentra el escurrimiento, que termina en los sitios que se inundan. 9 de los 10 acuíferos de la zona están en déficit según CONAGUA.</p>
+      <p><b>Cuánta agua llega al acuífero</b> es la respuesta directa: el Estudio de Hidrología Subterránea del AMG (2023) clasificó en 5 grados cuánto recarga cada terreno al acuífero. <b>Cuánta agua da un pozo</b> (INEGI) describe otra cosa: qué tan productivo es el subsuelo para extraer agua. Las zonas de recarga alta que hoy están pavimentadas ya no infiltran; el agua escurre y termina en los sitios que se inundan. 9 de los 10 acuíferos de la zona están en déficit según CONAGUA. Los pozos de monitoreo son de la red nacional de CONAGUA; los de abasto son de SIAPA y de los organismos de agua de cada municipio.</p>
     </details>
   </div>
 
   <!-- 4. Geología -->
   <div class="body" id="p-geo" role="tabpanel" aria-labelledby="t-geo" hidden>
     <div class="group">
-      <label class="layer"><input type="checkbox" data-layer="rocas"><span class="sw poly" style="background:linear-gradient(90deg,#abaa00,#e3cc98,#db4646)"></span>
-        <span>Carta geológica<small>INEGI · rocas 1:250 000</small></span></label>
-      <div class="opac"><span>opacidad</span><input type="range" id="rocas-op" min="0.2" max="1" step="0.05" value="0.7" aria-label="Opacidad de la geología"></div>
-      <img class="legimg" src="data/inegi/leg_rocas_amg.png" alt="Leyenda de rocas de la carta INEGI presentes en la zona" id="leg-rocas" hidden>
+      <label class="layer"><input type="checkbox" data-s="geologia"><span class="sw poly" style="background:linear-gradient(90deg,#f7e98e,#f28c8c,#f6c1d9,#6b7f99)"></span>
+        <span>Tipo de roca y suelo<small>unidades geológicas del Atlas de riesgos, vía IMEPLAN · nombre en el mapa</small></span></label>
+      <div class="opac"><span>opacidad</span><input type="range" id="rocas-op" min="0.2" max="1" step="0.05" value="0.65" aria-label="Opacidad de la geología"></div>
+      <div class="chips" id="geo-chips" hidden></div>
       <label class="layer"><input type="checkbox" data-layer="fallas"><span class="sw line" style="border-color:#000"></span>
         <span>Fallas y fracturas<small>INEGI</small></span></label>
       <label class="layer"><input type="checkbox" data-layer="relieve"><span class="sw poly" style="background:linear-gradient(135deg,#fff,#777 55%,#222)"></span>
         <span>Sombreado del relieve<small>usa 3D en los controles</small></span></label>
     </div>
-    <p class="note">En la carta INEGI varios tipos de roca comparten color; la leyenda muestra todos los que podrían corresponder.</p>
+    <p class="note">Cada color corresponde a una sola unidad y su nombre aparece sobre el mapa al acercarte. Haz clic en una unidad para ver su edad y cómo deja pasar el agua.</p>
   </div>
 
   <!-- 5. Zona de estudio -->
@@ -316,7 +339,7 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
   </div>
 
   <details class="sources"><summary>Fuentes</summary>
-    <p class="credit">Cauces: IMEPLAN, "Estado de los cauces" y cauces desaparecidos POTmet (SIGmetro). Inundación: IMEPLAN, riesgo de inundación 2021 y sitios recurrentes 2025. Acuíferos: CONAGUA, disponibilidad publicada en el DOF, vía IMEPLAN. Pozos: CONAGUA 2012–2018. Vegetación, unidades geohidrológicas, rocas y fallas: INEGI (servicio WMS, descargado 2026-12-02 y recoloreado para leerse sobre el satélite). Huella urbana: DLR WSF Evolution y WSF 2019; Esri/Impact Observatory Sentinel-2 2020–2025. Imagen, calles y nombres: Esri, Maxar, Earthstar Geographics; Landsat WELD (NASA GIBS). Relieve: Mapzen/AWS Terrain Tiles. Incendios: IMEPLAN 2008–2023 y Protección Civil Jalisco 2024–2025; predios incendiados con urbanización: IMEPLAN, inventario 2023, con zonificación y cobertura forestal de CONAFOR. Zona: uso de suelo del Plan Parcial de Desarrollo Urbano de Zapopan, red de agua SIAPA y Censo INEGI 2020, vía IMEPLAN. Tormentas, granizo, hundimientos, susceptibilidad del suelo, sequía, temperatura superficial y estaciones meteorológicas: IMEPLAN (inventario de peligros y Observatorio Hidrometeorológico); lluvia extrema: CONAGUA-SMN; densidad de rayos: NASA GHRC, satélite LIS 1998–2013. Algunos acentos de los sitios de inundación venían dañados desde el servidor y se repararon con un diccionario.</p>
+    <p class="credit">Cauces: IMEPLAN, "Estado de los cauces" y cauces desaparecidos POTmet (SIGmetro). Inundación: IMEPLAN, riesgo de inundación 2021 y sitios recurrentes 2025. Acuíferos: CONAGUA, disponibilidad publicada en el DOF, vía IMEPLAN. Pozos de monitoreo: CONAGUA 2012–2018; pozos de abasto: SIAPA y organismos municipales 2020–2023, vía IMEPLAN. Recarga relativa y sistemas hidrogeológicos: Estudio de Hidrología Subterránea del AMG 2023, vía IMEPLAN; áreas prioritarias de infiltración: IMEPLAN 2021. Unidades geológicas: Atlas de riesgos, vía IMEPLAN. Vegetación, unidades geohidrológicas y fallas: INEGI (servicio WMS, descargado 2026-12-02 y recoloreado para leerse sobre el satélite). Huella urbana: DLR WSF Evolution y WSF 2019; Esri/Impact Observatory Sentinel-2 2020–2025. Imagen, calles y nombres: Esri, Maxar, Earthstar Geographics; Landsat WELD (NASA GIBS). Relieve: Mapzen/AWS Terrain Tiles. Incendios: IMEPLAN 2008–2023 y Protección Civil Jalisco 2024–2025; predios incendiados con urbanización: IMEPLAN, inventario 2023, con zonificación y cobertura forestal de CONAFOR. Zona: uso de suelo del Plan Parcial de Desarrollo Urbano de Zapopan, red de agua SIAPA y Censo INEGI 2020, vía IMEPLAN. Tormentas, granizo, hundimientos, susceptibilidad del suelo, sequía, temperatura superficial y estaciones meteorológicas: IMEPLAN (inventario de peligros y Observatorio Hidrometeorológico); lluvia extrema: CONAGUA-SMN; densidad de rayos: NASA GHRC, satélite LIS 1998–2013. Algunos acentos de los sitios de inundación venían dañados desde el servidor y se repararon con un diccionario.</p>
   </details>
 </aside>
 <button type="button" class="open-panel" id="open-panel" hidden>Capas</button>
@@ -436,7 +459,6 @@ map.on('load', () => {
   map.addSource('dem3d', { type: 'raster-dem', tiles: [DEM], encoding: 'terrarium', tileSize: 256, maxzoom: 13 });
   map.addLayer({ id: 'relieve', type: 'hillshade', source: 'dem', layout: { visibility: 'none' }, paint: { 'hillshade-exaggeration': .35, 'hillshade-shadow-color': '#000' } });
 
-  img('rocas', 'data/inegi/c413.png', .7);
   img('recarga', 'data/inegi/geohidro.png', .75);
   img('veg', 'data/inegi/usv_s7.png', .85);
   for (const [, s] of USV_SERIES) img('veg-' + s, `data/inegi/usv_${s}.png`, .85);
@@ -554,7 +576,7 @@ const fmt = n => Number(n).toLocaleString('es-MX', { maximumFractionDigits: 1 })
 /* ---------------- Interfaz ---------------- */
 const TOGGLE = {
   rios: ['rios', 'canales'], entubados: ['entubados', 'entubados-halo'], veg: 'veg', riesgo: 'riesgo', sitios: 'sitios',
-  acuif: ['acuif', 'acuif-line'], recarga: 'recarga', pozos: 'pozos', rocas: 'rocas', fallas: 'fallas', relieve: 'relieve'
+  acuif: ['acuif', 'acuif-line'], recarga: 'recarga', pozos: 'pozos', fallas: 'fallas', relieve: 'relieve'
 };
 function wireUI() {
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
@@ -564,8 +586,17 @@ function wireUI() {
   document.querySelectorAll('input[data-z]').forEach(inp => inp.onchange = () => { if (window.ZONA) zToggle(inp.dataset.z, inp.checked); });
   $('#z-go').onclick = enterZona;
   $('#z-back').onclick = () => map.flyTo({ ...AMG, pitch: 0, bearing: 0, duration: 2500 });
+  $('#h-zona').onclick = () => $('#t-zona').click();          // abre la pestaña de la zona y vuela al cruce
+  $('#h-metro').onclick = () => map.flyTo({ ...AMG, pitch: 0, bearing: 0, duration: 2500 });
   $('#sun-day').onchange = computeShadows;
   $('#sun-hour').oninput = computeShadows;
+  // subsuelo y geología
+  document.querySelectorAll('input[data-s]').forEach(inp => inp.onchange = async () => {
+    const k = inp.dataset.s; await loadSubsuelo(); setVis(SL[k], inp.checked);
+    if (k === 'recargarel') $('#leg-recargarel').hidden = !inp.checked;
+    if (k === 'infiltr') $('#leg-infiltr').hidden = !inp.checked;
+    if (k === 'geologia') $('#geo-chips').hidden = !inp.checked;
+  });
   // atlas de riesgos
   document.querySelectorAll('input[data-r]').forEach(inp => inp.onchange = async () => {
     if (inp.checked) $('#rs-stat').textContent = 'Cargando…';
@@ -581,14 +612,13 @@ function wireUI() {
   document.querySelectorAll('input[data-layer]').forEach(inp => inp.onchange = () => {
     const id = inp.dataset.layer, on = inp.checked;
     if (TOGGLE[id]) setVis(TOGGLE[id], on);
-    if (id === 'rocas') $('#leg-rocas').hidden = !on;
     if (id === 'crec') { S.crec = on; if (on) loadCrec().then(updateTime); }
     if (id === 'rios-t') S.riosT = on;
     if (id === 'veg-t') S.vegT = on;
     if (id === 'img-t') S.imgT = on;
     if (['crec', 'rios-t', 'veg-t', 'img-t'].includes(id)) updateTime();
   });
-  $('#rocas-op').oninput = e => map.setPaintProperty('rocas', 'raster-opacity', +e.target.value);
+  $('#rocas-op').oninput = e => { if (map.getLayer('s-geo')) map.setPaintProperty('s-geo', 'fill-opacity', +e.target.value); };
   const yr = $('#year');
   yr.oninput = () => { S.year = +yr.value; updateTime(); };
   let timer = null;
@@ -919,6 +949,81 @@ function riesgoInfo(f) {
   return true;
 }
 
+/* ---------------- Subsuelo: recarga, pozos y geología ---------------- */
+const GEO_UNITS = [   // [unidad, color, cómo deja pasar el agua (descripción general del tipo de roca)]
+  ['Aluvión', '#f7e98e', 'Sedimentos sueltos (arena, grava, limo) de río: muy permeables, el agua se infiltra con facilidad.'],
+  ['Arenisca-Toba riolítica', '#e6c27a', 'Roca sedimentaria y ceniza volcánica: permeabilidad media.'],
+  ['Toba riolítica', '#f6c1d9', 'Ceniza y pómez volcánica (jal): porosa, deja pasar y guarda agua; es la roca típica del valle de Atemajac.'],
+  ['Toba andesítica', '#c9a0dc', 'Ceniza volcánica: porosa, permeabilidad media a alta.'],
+  ['Toba andesítica-Toba riolítica', '#e0b3e8', 'Capas de ceniza y pómez volcánica: porosas, permeabilidad media a alta.'],
+  ['Riolita', '#f28c8c', 'Lava volcánica dura: el agua solo pasa por sus fracturas.'],
+  ['Riolita-Ignimbrita', '#e06666', 'Lava y flujos piroclásticos soldados: el agua pasa por fracturas.'],
+  ['Riolita-Toba andesítica', '#f4a6a6', 'Lava con capas de ceniza: permeabilidad variable.'],
+  ['Riodacita', '#d97ab0', 'Lava volcánica dura: el agua pasa por fracturas.'],
+  ['Dacita', '#b565a7', 'Lava volcánica dura: el agua pasa por fracturas.'],
+  ['Basalto-Andesita', '#6b7f99', 'Lava oscura: compacta, pero muy fracturada puede conducir agua.'],
+  ['Andesita-Basalto', '#8fa3bf', 'Lava oscura: compacta, el agua pasa por fracturas.'],
+];
+const normUnit = u => ({ 'Toba Riolítica': 'Toba riolítica', 'Andesita Basalto': 'Andesita-Basalto' })[u] || u;
+const IMEPLAN_GFI = (layer, ll) => { const d = .0005; return `https://geoserver2.imeplan.mx/geoserver/sigmetro/wms?service=WMS&version=1.1.1&request=GetFeatureInfo&layers=sigmetro:${layer}&query_layers=sigmetro:${layer}&srs=EPSG:4326&bbox=${ll.lng - d},${ll.lat - d},${ll.lng + d},${ll.lat + d}&width=11&height=11&x=5&y=5&info_format=text/plain&feature_count=1`; };
+const SL = { sistemas: ['s-sistemas', 's-sistemas-lbl'], recargarel: ['s-recargarel'], infiltr: ['s-infiltr'], pozabasto: ['s-pozabasto'], pozfuera: ['s-pozfuera'], geologia: ['s-geo', 's-geo-lbl'] };
+let subsueloReady = null;
+function loadSubsuelo() {
+  return subsueloReady ||= loadScript('data/subsuelo.js').then(() => {
+    const S2 = window.SUBSUELO, none = { visibility: 'none' }, before = 'calles';
+    for (const f of S2.geologia.features) f.properties.unidad = normUnit(f.properties.unidad);
+    map.addSource('s-geo', { type: 'geojson', data: S2.geologia });
+    map.addLayer({ id: 's-geo', type: 'fill', source: 's-geo', layout: none, paint: { 'fill-opacity': .65, 'fill-outline-color': '#000',
+      'fill-color': ['match', ['get', 'unidad'], ...GEO_UNITS.flatMap(([u, c]) => [u, c]), '#cccccc'] } }, 'img-weld');
+    map.addLayer({ id: 's-geo-lbl', type: 'symbol', source: 's-geo', minzoom: 10.5, layout: { ...none, 'text-field': ['get', 'unidad'], 'text-font': ['Noto Sans Regular'], 'text-size': 12, 'text-max-width': 8 },
+      paint: { 'text-color': '#000', 'text-halo-color': '#fff', 'text-halo-width': 1.6 } });
+    const present = new Set(S2.geologia.features.map(f => f.properties.unidad));
+    $('#geo-chips').innerHTML = GEO_UNITS.filter(([u]) => present.has(u)).map(([u, c]) => `<span><i style="background:${c}"></i>${u}</span>`).join('');
+    for (const [id, layer] of [['s-recargarel', 'amg_recarga_relativa_geo'], ['s-infiltr', 'amg_areas_prioritarias_infiltracion_2021g']]) {
+      map.addSource(id, { type: 'raster', tiles: [IMEPLAN_WMS(layer)], tileSize: 256, attribution: 'IMEPLAN' });
+      map.addLayer({ id, type: 'raster', source: id, layout: none, paint: { 'raster-opacity': .7 } }, before);
+    }
+    map.addSource('s-sistemas', { type: 'geojson', data: S2.sistemas });
+    map.addLayer({ id: 's-sistemas', type: 'line', source: 's-sistemas', layout: none, paint: { 'line-color': '#00e5ff', 'line-width': 2.5 } }, before);
+    map.addLayer({ id: 's-sistemas-lbl', type: 'symbol', source: 's-sistemas', layout: { ...none, 'text-field': ['concat', 'Sistema ', ['get', 'nombre']], 'text-font': ['Noto Sans Regular'], 'text-size': 13 },
+      paint: { 'text-color': '#00e5ff', 'text-halo-color': '#000', 'text-halo-width': 1.6 } });
+    map.addSource('s-pozabasto', { type: 'geojson', data: S2.pozos });
+    map.addLayer({ id: 's-pozabasto', type: 'circle', source: 's-pozabasto', layout: none, paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 3, 15, 7], 'circle-color': '#00e5ff', 'circle-stroke-color': '#000', 'circle-stroke-width': 1.5 } });
+    map.addSource('s-pozfuera', { type: 'geojson', data: S2.muestreados });
+    map.addLayer({ id: 's-pozfuera', type: 'circle', source: 's-pozfuera', layout: none, paint: { 'circle-radius': 7, 'circle-color': '#ff3b2f', 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
+    for (const l of ['s-geo', 's-pozabasto', 's-pozfuera', 's-sistemas']) { map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', l, () => map.getCanvas().style.cursor = ''); }
+    const ops = {}; S2.pozos.features.forEach(f => { const k = (f.properties.fuente || 'sin dato').replace(/,\s*\d{4}$/, ''); ops[k] = (ops[k] || 0) + 1; });
+    $('#ss-stat').textContent = `Pozos de abasto por operador: ${Object.entries(ops).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k.replace(/Sistema de Agua Potable, Alcantarillado y Saneamiento del Municipio de /, '').replace(/Dirección (de |Gestión Integral de )?Agua (Potable )?y Drenaje del Municipio de /, '').replace(/Sistema (Administrativo )?Municipal de Agua Potable y Alcantarillado del Municipio de /, '').replace('PPDU Zapopan', 'Zapopan (plan parcial)')} ${n}`).join(' · ')}.`;
+  });
+}
+function subsueloInfo(f) {
+  const p = f.properties, L = f.layer.id;
+  if (L === 's-geo') { const u = GEO_UNITS.find(([n]) => n === p.unidad);
+    showInfo(`<span class="k">Unidad geológica · Atlas de riesgos</span><h4><span style="display:inline-block;width:12px;height:12px;border:1px solid #000;background:${u ? u[1] : '#ccc'}"></span> ${esc(p.unidad)}</h4>
+      <table>${row('Clave', p.clave)}${row('Periodo', p.periodo)}${row('Época', p.epoca)}${row('El agua', u ? u[2] : '')}</table><p class="note">La descripción del agua es general para este tipo de roca, no una medición en este punto.</p>`); return true; }
+  if (L === 's-pozabasto') { showInfo(`<span class="k">Pozo de abasto · ${esc(p.fuente || '')}</span><h4>${esc(p.nombre || 'Pozo')}</h4>
+      <table>${row('Abastece a / colonia', p.colonia)}${row('Opera', p.operador)}${row('Estado', p.estado)}${row('Profundidad', p.prof ? p.prof + ' m' : '')}${row('Construido', p.anio)}</table>`); return true; }
+  if (L === 's-pozfuera') { showInfo(`<span class="k">Pozo muestreado · IMEPLAN</span><h4>${esc(p.nombre)}</h4><table>${row('Sistema hidrogeológico', p.sistema)}${row('Fuera de norma', p.fuera)}</table>`); return true; }
+  if (L === 's-sistemas') { showInfo(`<span class="k">Sistema hidrogeológico · Estudio 2023</span><h4>${esc(p.nombre)}</h4><table>${row('Superficie', fmt(p.km2) + ' km²')}</table>`); return true; }
+  return false;
+}
+async function recargaInfo(ll) {   // consulta el grado en el servidor de IMEPLAN
+  const out = [];
+  for (const [id, layer, label] of [['s-recargarel', 'amg_recarga_relativa_geo', 'Recarga del acuífero'], ['s-infiltr', 'amg_areas_prioritarias_infiltracion_2021g', 'Prioridad para infiltrar']]) {
+    if (!map.getLayer(id) || map.getLayoutProperty(id, 'visibility') !== 'visible') continue;
+    try {
+      const t = await (await fetch(IMEPLAN_GFI(layer, ll))).text();
+      const v = (t.match(/Descripci[^=]*recarga = (.*)/) || t.match(/aptitud = (.*)/) || [])[1];
+      const g = (t.match(/Grado_de_recarga[^=]*= (\d)/) || [])[1];
+      out.push([label, v ? v.trim() + (g ? ` (grado ${g} de 5)` : '') : 'sin dato en este punto']);
+    } catch { out.push([label, 'no se pudo consultar']); }
+  }
+  if (!out.length) return false;
+  showInfo(`<span class="k">Subsuelo en este punto</span><h4>${esc(out[0][1].split(' (')[0])}</h4><table>${out.map(([a, b]) => row(a, b)).join('')}</table>
+    <p class="note">Recarga: Estudio de Hidrología Subterránea del AMG 2023. Prioridad de infiltración: IMEPLAN 2021.</p>`);
+  return true;
+}
+
 /* ---------------- Zona: uso de suelo y agua ---------------- */
 const USO_COLORS = [['EV', '#3ddc84', 'espacios verdes'], ['MV', '#ffe14d', 'mixto vecinal'], ['MB', '#ffd166', 'mixto barrial'], ['MD', '#ff9a1f', 'mixto distrital'],
   ['MC', '#ff7a00', 'mixto central'], ['MR', '#e85d04', 'mixto regional'], ['CS', '#ff3b2f', 'comercio y servicios'], ['EI', '#2f7bff', 'equipamiento'], ['IN', '#9a9a9a', 'infraestructura']];
@@ -952,14 +1057,21 @@ const COND_TXT = { 0: 'Cauce natural', 1: 'Cauce intervenido', 2: 'Cauce desapar
 const CLICKABLE = ['sitios', 'pozos', 'entubados', 'rios', 'canales', 'riesgo', 'acuif'];
 function wireClicks() {
   for (const l of CLICKABLE) { map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; }); map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; }); }
-  map.on('click', e => {
+  map.on('click', async e => {
     const zl = ZCLICK.filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
     if (zl.length) { const zf = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: zl })[0]; if (zf && zonaInfo(zf)) return; }
+    const sl = ['s-pozfuera', 's-pozabasto', 's-sistemas', 's-geo'].filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
+    if (sl.length) { const sf = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: sl })[0]; if (sf && sf.layer.id !== 's-geo' && subsueloInfo(sf)) return; }
     const rl = RCLICK.filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
     if (rl.length) { const rf = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: rl })[0]; if (rf && riesgoInfo(rf)) return; }
     const layers = ['urbanizados', 'incendios-pt', 'incendios', ...CLICKABLE].filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
     const f = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers })[0];
-    if (!f) return;
+    if (!f) {   // sin elemento: recarga del acuífero (consulta al servidor) o unidad geológica
+      if (await recargaInfo(e.lngLat)) return;
+      const g = map.getLayer('s-geo') && map.getLayoutProperty('s-geo', 'visibility') === 'visible' && map.queryRenderedFeatures(e.point, { layers: ['s-geo'] })[0];
+      if (g) subsueloInfo(g);
+      return;
+    }
     const p = f.properties, L = f.layer.id;
     if (L === 'incendios' || L === 'incendios-pt') return showInfo(`<span class="k">Incendio reportado · ${p.y} · ${p.y >= 2024 ? 'Protección Civil Jalisco' : 'IMEPLAN'}</span><h4>${esc(p.predio || 'Predio sin nombre')}</h4>
       <table>${row('Municipio', p.mun)}${row('Fecha', p.fecha)}${row('Superficie del polígono', p.haMap != null ? fmt(p.haMap) + ' ha' : '')}${row('Superficie reportada', p.ha != null ? fmt(p.ha) + ' ha (dato de origen, a veces inconsistente)' : '')}${row('Causa', p.causa)}${row('Tipo', p.tipo)}${row('Área natural protegida', p.anp)}</table>`);

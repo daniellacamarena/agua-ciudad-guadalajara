@@ -12,11 +12,10 @@
 !data/zona.js
 !data/inegi/
 !data/inegi/c405.png
-!data/inegi/c413.png
 !data/inegi/geohidro.png
-!data/inegi/leg_rocas_amg.png
 !data/inegi/usv_s*.png
 !data/incendios.js
 !data/zona_suelo_agua.js
 !data/meteo.js
 !data/riesgos.js
+!data/subsuelo.js
