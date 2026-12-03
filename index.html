@@ -317,7 +317,7 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
       <div class="zstat" id="zs-inun"></div>
     </details>
     <details class="part"><summary>Relieve y edificios</summary>
-      <label class="layer"><input type="checkbox" data-z="edificios"><span class="sw poly" style="background:#e9e4d8"></span><span>Edificios en 3D<small>huellas Microsoft · altura estimada GHSL 2018</small></span></label>
+      <label class="layer"><input type="checkbox" data-z="edificios"><span class="sw poly" style="background:#e9e4d8"></span><span>Edificios en 3D<small>altura de cada edificio · Global Building Atlas (TUM 2025)</small></span></label>
       <label class="layer"><input type="checkbox" data-z="curvas"><span class="sw line" style="border-color:#f2c94c"></span><span>Curvas de nivel<small>INEGI 1:50 000, vía IMEPLAN</small></span></label>
       <div class="zstat" id="zs-relieve"></div>
     </details>
@@ -342,7 +342,7 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
       <div class="zstat" id="zs-trans"></div>
     </details>
     <details class="how"><summary>Fuentes de la zona</summary>
-      <p>IMEPLAN (SIGmetro): cauces, colectores SIAPA y municipales, microcuencas, unidades geológicas, agrietamiento y hundimientos, curvas de nivel, censo de arbolado, densidad por colonia, pozos concesionados, riesgo de inundación, sitios recurrentes, paradas y transporte masivo. GBIF.org: registros de flora y fauna (la mayoría de iNaturalist). Edificios: Microsoft Global ML Building Footprints; la altura es el promedio de la celda de ~90 m del GHSL 2018 (Comisión Europea), no la de cada edificio, así que las sombras son aproximadas. La capa de pozos de SIAPA 2023 de IMEPLAN no respondía al descargar.</p>
+      <p>IMEPLAN (SIGmetro): cauces, colectores SIAPA y municipales, microcuencas, unidades geológicas, agrietamiento y hundimientos, curvas de nivel, censo de arbolado, densidad por colonia, pozos concesionados, riesgo de inundación, sitios recurrentes, paradas y transporte masivo. GBIF.org: registros de flora y fauna (la mayoría de iNaturalist). Edificios: huellas de Microsoft Global ML Building Footprints con la altura de cada edificio del Global Building Atlas (TUM 2025, CC BY-NC 4.0, estimada con imágenes de satélite; error típico de 1.5 a 9 m). Donde el atlas no tiene dato (6%), promedio de la celda de ~90 m del GHSL 2018. La capa de pozos de SIAPA 2023 de IMEPLAN no respondía al descargar.</p>
     </details>
   </div>
 
@@ -755,7 +755,7 @@ function zonaStats() {
   $('#zs-inun').textContent = `${cerca.length} ${cerca.length === 1 ? 'sitio recurrente' : 'sitios recurrentes'} a menos de 1.5 km del cruce` + (cerca.length ? ` (${cerca.map(f => f.properties.colonia_o_referencia).filter(Boolean).slice(0, 4).join('; ')})` : '') + '.';
   const hs = Z.edificios.features.map(f => f.properties.h).sort((a, b) => a - b);
   const curv = Z.curvas.features.map(f => f.properties.ele).filter(Boolean);
-  $('#zs-relieve').textContent = `${hs.length.toLocaleString('es-MX')} edificios; altura estimada ${hs[0]}–${hs.at(-1)} m (mediana ${hs[hs.length >> 1]} m, por celda de ~90 m).` + (curv.length ? ` Elevación ${Math.min(...curv)}–${Math.max(...curv)} m s.n.m.` : '');
+  $('#zs-relieve').textContent = `${hs.length.toLocaleString('es-MX')} edificios; altura ${hs[0]}–${hs.at(-1)} m, mediana ${hs[hs.length >> 1]} m; ${Z.edificios.features.filter(f => f.properties.src === 'GBA').length.toLocaleString('es-MX')} con altura propia del Global Building Atlas.` + (curv.length ? ` Elevación ${Math.min(...curv)}–${Math.max(...curv)} m s.n.m.` : '');
   const lineas = [...new Set(Z.masivo.features.map(f => f.properties.nombre_linea).filter(Boolean))];
   $('#zs-trans').textContent = `${Z.paradas.features.length} paradas en el recuadro.` + (lineas.length ? ` Líneas: ${lineas.join(', ')}.` : '');
 }
@@ -818,7 +818,7 @@ function computeShadows() {
     return { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [hull(ring.concat(ring.map(([x, y]) => [x + L * sx, y + L * sy])))] } };
   });
   map.getSource('z-sombra').setData({ type: 'FeatureCollection', features: feats });
-  $('#zs-sol').textContent = `Sol a ${Math.round(altitude * deg)}° de altura, desde el ${rumbo(compass)}. Un edificio de 10 m proyecta ${Math.round(10 * k)} m de sombra. Alturas estimadas: la sombra es aproximada.`;
+  $('#zs-sol').textContent = `Sol a ${Math.round(altitude * deg)}° de altura, desde el ${rumbo(compass)}. Un edificio de 10 m proyecta ${Math.round(10 * k)} m de sombra. Alturas del Global Building Atlas (estimadas por satélite): la sombra es aproximada.`;
 }
 const rumbo = a => ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'][Math.round(a / 45) % 8];
 const ZCLICK = ['z-uso', 'z-red', 'z-acued', 'z-ageb', 'z-arbriesgo', 'z-flora', 'z-fauna', 'z-pozos', 'z-sitios', 'z-hund', 'z-paradas', 'z-estaciones', 'z-masivo', 'z-colectores', 'z-agriet', 'z-geo', 'z-riesgo', 'z-dens', 'z-edif'];
@@ -844,7 +844,7 @@ function zonaInfo(f) {
       ['Qué significa', p.quien === 'Zona de Autoabasto' ? 'SIAPA no abastece: el agua sale de pozos propios del fraccionamiento o desarrollo' : '']]],
     'z-acued': () => ['Red principal de agua · SIAPA 2018', p.tipo || 'Acueducto', [['Diámetro', p.diam], ['Fuente', p.fuente]]],
     'z-ageb': () => ['AGEB · INEGI Censo 2020', 'AGEB ' + (p.ageb || ''), [['Población', fmt(p.pob)], ['Viviendas sin agua entubada', p.sinAgua], ['Concentración', p.conc]]],
-    'z-edif': () => ['Edificio · huella Microsoft', 'Altura estimada ' + p.h + ' m', [['Altura', 'promedio de la celda de ~90 m (GHSL 2018), no medida en este edificio']]],
+    'z-edif': () => ['Edificio · huella Microsoft', 'Altura ' + p.h + ' m', [['Fuente de la altura', p.src === 'GBA' ? 'Global Building Atlas (TUM 2025): estimada para este edificio con imágenes de satélite; error típico de 1.5 a 9 m' : 'sin dato del atlas: promedio de la celda de ~90 m (GHSL 2018)']]],
   }[L];
   if (!T) return false;
   const [k, h, rows] = T();

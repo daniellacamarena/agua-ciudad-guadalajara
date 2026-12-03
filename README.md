@@ -18,7 +18,7 @@ Ver el mapa: https://daniellacamarena.github.io/agua-ciudad-guadalajara/
 - CONAGUA: pozos de monitoreo de calidad del agua 2012–2018.
 - DLR: World Settlement Footprint Evolution 1985–2015 y WSF 2019. Esri / Impact Observatory: Sentinel-2 Land Cover 2020–2025.
 - GBIF.org: registros de flora y fauna (la mayoría de iNaturalist y eBird; varias licencias CC, incluida CC BY-NC).
-- Microsoft Global ML Building Footprints (ODbL). Comisión Europea, GHSL GHS-BUILT-H 2018.
+- Microsoft Global ML Building Footprints (ODbL). Altura de cada edificio: GlobalBuildingAtlas (TUM 2025, CC BY-NC 4.0); donde no hay dato, Comisión Europea GHSL GHS-BUILT-H 2018.
 - Imagen, calles y nombres: Esri, Maxar, Earthstar Geographics. Landsat WELD vía NASA GIBS. Relieve: Mapzen / AWS Terrain Tiles.
 
 ## Advertencias
@@ -26,7 +26,7 @@ Ver el mapa: https://daniellacamarena.github.io/agua-ciudad-guadalajara/
 - Los rayos reportados vienen del Atlas de Riesgos de Jalisco 2007 y atlas municipales (43 eventos, casi sin fecha ni detalle). La densidad de rayos es el promedio del satélite LIS 1998–2013 en celdas de ~10 km: muestra zonas, no calles.
 - "Desaparecido" significa que el cauce existía en 1944–1971 y hoy no corre en superficie: puede estar entubado, rellenado o convertido en calle.
 - El año en que la ciudad alcanzó cada cauce sale de cruzar la huella urbana satelital con el trazo del cauce; 1985 incluye todo lo urbanizado antes. Desde 2020 la huella viene de otra fuente y no es comparable píxel a píxel.
-- La altura de los edificios es el promedio de una celda de ~90 m (GHSL 2018), no la de cada edificio; las sombras son aproximadas.
+- La altura de cada edificio viene del Global Building Atlas (estimada con imágenes de satélite, error típico de 1.5 a 9 m); 6% de los edificios sin dato usan el promedio de la celda de ~90 m del GHSL 2018. Las sombras son aproximadas. El atlas es CC BY-NC: uso no comercial.
 - Algunos acentos de los datos de IMEPLAN venían dañados desde el servidor y se repararon con un diccionario.
 
 Para verlo localmente hace falta un servidor (por ejemplo `npx serve .`); abierto con doble clic el navegador bloquea algunas capas.
