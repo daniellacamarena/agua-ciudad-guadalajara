@@ -6,10 +6,11 @@ Ver el mapa: https://daniellacamarena.github.io/agua-ciudad-guadalajara/
 
 ## Partidas
 - **Ríos y vegetación:** cauces naturales, intervenidos y desaparecidos (IMEPLAN, a partir de ortofotos 1944–1971); vegetación INEGI serie VII.
-- **Crecimiento 1985–2025:** huella urbana por año, cauces que la ciudad fue cubriendo, vegetación de cada época e imagen satelital del año.
+- **Crecimiento 1985–2025:** huella urbana por año, cauces que la ciudad fue cubriendo, vegetación de cada época e imagen satelital del año. Incendios reportados 2008–2025 y predios incendiados que después se urbanizaron.
 - **Inundación y acuífero:** riesgo de inundación alto y muy alto, sitios que se inundan cada año, acuíferos con su balance, unidades geohidrológicas y pozos de monitoreo.
 - **Geología:** carta de rocas y fallas del INEGI y sombreado del relieve.
-- **Zona ◎ (Av. Juan Palomar y Arias × Av. Universidad, Zapopan):** hidrología, geología, flora, fauna, pozos, zonas inundables, relieve y edificios en 3D, sombra de los edificios según la hora y el día, y paradas de transporte.
+- **Zona ◎ (Av. Juan Palomar y Arias × Av. Universidad, Zapopan):** hidrología, geología, flora, fauna, pozos, zonas inundables, relieve y edificios en 3D, sombra de los edificios según la hora y el día, uso de suelo permitido, red de agua (SIAPA o autoabasto) y paradas de transporte.
+- **Clima en vivo:** nubes e infrarrojo GOES-East cada 10 min, lluvia NASA IMERG, focos de fuego y promedio histórico de relámpagos (LIS 1998–2013).
 
 ## Fuentes
 - IMEPLAN, SIGmetro (geoserver.imeplan.mx, geoserver2.imeplan.mx): cauces, inundación, sitios recurrentes, acuíferos (datos de CONAGUA), colectores, microcuencas, geología, hundimientos, curvas de nivel, arbolado, pozos concesionados, paradas y transporte masivo.
@@ -21,6 +22,9 @@ Ver el mapa: https://daniellacamarena.github.io/agua-ciudad-guadalajara/
 - Imagen, calles y nombres: Esri, Maxar, Earthstar Geographics. Landsat WELD vía NASA GIBS. Relieve: Mapzen / AWS Terrain Tiles.
 
 ## Advertencias
+- La superficie de los incendios se mide con el polígono dibujado; las cifras reportadas en los datos de origen mezclan unidades. De 2008 a 2014 solo hay puntos.
+- No hay datos abiertos georreferenciados del precio del suelo ni del consumo de agua por colonia; el mapa muestra quién abastece y la antigüedad de la red.
+- No hay relámpagos en vivo como capa abierta; se muestra el promedio histórico del satélite LIS.
 - "Desaparecido" significa que el cauce existía en 1944–1971 y hoy no corre en superficie: puede estar entubado, rellenado o convertido en calle.
 - El año en que la ciudad alcanzó cada cauce sale de cruzar la huella urbana satelital con el trazo del cauce; 1985 incluye todo lo urbanizado antes. Desde 2020 la huella viene de otra fuente y no es comparable píxel a píxel.
 - La altura de los edificios es el promedio de una celda de ~90 m (GHSL 2018), no la de cada edificio; las sombras son aproximadas.
