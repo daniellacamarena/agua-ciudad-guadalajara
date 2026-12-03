@@ -18,3 +18,5 @@
 !data/inegi/usv_s*.png
 !data/incendios.js
 !data/zona_suelo_agua.js
+!data/meteo.js
+!data/riesgos.js

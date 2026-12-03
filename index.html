@@ -91,15 +91,6 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
 .pop td:first-child{font-family:var(--mono);font-size:.62rem;color:var(--soft);width:44%}
 .pop .tag{display:inline-block;font-family:var(--mono);font-size:.62rem;border:1px solid var(--ink);padding:0 5px;margin-right:4px}
 .pop .tag.bad{background:#d7191c;color:#fff;border-color:#d7191c}
-.wx-btn{position:fixed;z-index:2;top:12px;left:372px;padding:6px 12px;min-height:36px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:.8rem;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
-.wx-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-.panel.closed~.wx-btn{left:110px}
-.wx{position:fixed;z-index:2;top:56px;left:372px;width:330px;background:var(--paper);border:2px solid var(--ink);padding:8px 10px;display:flex;flex-direction:column;gap:2px;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
-.wx .row{display:flex;gap:8px;align-items:center;margin-top:4px}
-.wx input[type=range]{flex:1;accent-color:#000}
-.wx .play{width:34px;height:28px;flex:none}
-.wx .date{font-family:var(--mono);font-size:.74rem;font-weight:600;min-width:92px;text-align:right}
-@media (max-width:760px){.wx-btn{top:auto;bottom:calc(52vh + 10px);left:12px}.wx{top:auto;bottom:calc(52vh + 56px);left:12px;right:12px;width:auto}}
 .toast{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:28px;background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:.74rem;padding:6px 12px}
 .maplibregl-ctrl-attrib{font-family:var(--mono);font-size:10px}
 .home-ctrl button{width:auto!important;height:auto!important;min-height:40px;min-width:29px;padding:3px 5px!important;display:flex!important;flex-direction:column;align-items:center;font-size:14px;line-height:1;font-weight:700;background:#fff;border:0}
@@ -125,7 +116,7 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
   <div class="tabs" role="tablist">
     <button role="tab" id="t-rios" aria-selected="true" aria-controls="p-rios">Ríos<small>y vegetación</small></button>
     <button role="tab" id="t-crec" aria-selected="false" aria-controls="p-crec">Crecimiento<small>1985–2025</small></button>
-    <button role="tab" id="t-inun" aria-selected="false" aria-controls="p-inun">Inundación<small>y acuífero</small></button>
+    <button role="tab" id="t-inun" aria-selected="false" aria-controls="p-inun">Atlas de riesgos<small>agua · fuego · suelo</small></button>
     <button role="tab" id="t-geo" aria-selected="false" aria-controls="p-geo">Geología<small>carta</small></button>
     <button role="tab" id="t-zona" aria-selected="false" aria-controls="p-zona" title="Analizar a detalle el cruce de Av. Juan Palomar y Arias y Av. Universidad">Zona ◎<small>Palomar × Univ.</small></button>
   </div>
@@ -172,20 +163,12 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
         <span>Imagen satelital de ese año<small id="img-t-src">–</small></span></label>
     </div>
     <p class="note" id="crec-note"></p>
-    <div class="group">
-      <h3>Incendios y cambio de uso de suelo</h3>
-      <label class="layer"><input type="checkbox" data-fire="incendios"><span class="sw poly" style="background:linear-gradient(90deg,#ffe14d,#ff9a1f,#ff3b2f,#8b0000)"></span>
-        <span>Incendios reportados 2008–2025<small>IMEPLAN y Protección Civil Jalisco · color por año</small></span></label>
-      <label class="layer"><input type="checkbox" data-fire="urbanizados"><span class="sw poly" style="background:#c77dff"></span>
-        <span>Predios incendiados que después se urbanizaron<small>IMEPLAN, inventario 2023 · CONAFOR</small></span></label>
-      <div class="zstat" id="fs-inc" style="margin-left:0"></div>
-    </div>
     <details class="how"><summary>Cómo leerlo</summary>
       <p>Huella urbana: World Settlement Footprint Evolution 1985–2015 y WSF 2019 (DLR, 30 m); 1985 incluye todo lo urbanizado antes. 2016–2018 repiten 2015; 2020–2025 vienen de Sentinel-2 (10 m) y no son comparables píxel a píxel. El año de cada cauce es cuando la huella urbana lo alcanzó; la clasificación (desaparecido/intervenido) es de IMEPLAN. Vegetación: series INEGI I (años 80), II (1993), III (2002), IV (2007), V (2011), VI (2014) y VII (2018).</p>
     </details>
   </div>
 
-  <!-- 3. Inundación y acuífero -->
+  <!-- 3. Atlas de riesgos -->
   <div class="body" id="p-inun" role="tabpanel" aria-labelledby="t-inun" hidden>
     <div class="group">
       <h3>Inundación</h3>
@@ -193,6 +176,43 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
         <span>Riesgo de inundación alto y muy alto<small>IMEPLAN · Atlas metropolitano 2021</small></span></label>
       <label class="layer"><input type="checkbox" data-layer="sitios"><span class="sw dot" style="background:var(--flood)"></span>
         <span>Sitios que se inundan cada año<small>IMEPLAN 2025 · 356 sitios recurrentes</small></span></label>
+      <label class="layer"><input type="checkbox" data-r="lluvia"><span class="sw poly" style="background:linear-gradient(90deg,#d6ecff,#38c6f4,#1d4ed8,#0b2a6b)"></span>
+        <span>Lluvia extrema<small>probabilidad de lluvias por encima del percentil 95 · CONAGUA-SMN 1980–2018</small></span></label>
+    </div>
+    <div class="group">
+      <h3>Tormentas</h3>
+      <label class="layer"><input type="checkbox" data-r="rayos"><span class="sw dot" style="background:#ffe14d"></span>
+        <span>Rayos reportados<small>Atlas de Riesgos de Jalisco 2007 y municipales · 43 eventos</small></span></label>
+      <label class="layer"><input type="checkbox" data-r="densrayos"><span class="sw poly" style="background:linear-gradient(90deg,#2b0057,#c77dff,#ffe14d)"></span>
+        <span>Dónde caen más rayos<small>satélite NASA LIS, promedio 1998–2013 · celdas de ~10 km</small></span></label>
+      <label class="layer"><input type="checkbox" data-r="granizo"><span class="sw dot" style="background:#e8f4ff"></span>
+        <span>Granizadas registradas<small>inventario de peligros, vía IMEPLAN</small></span></label>
+      <label class="layer"><input type="checkbox" data-r="estaciones"><span class="sw dot" style="background:#00e5ff"></span>
+        <span>Estaciones meteorológicas<small>Observatorio Hidrometeorológico, 2024 · 66 estaciones</small></span></label>
+    </div>
+    <div class="group">
+      <h3>Incendios</h3>
+      <label class="layer"><input type="checkbox" data-fire="incendios"><span class="sw poly" style="background:linear-gradient(90deg,#ffe14d,#ff9a1f,#ff3b2f,#8b0000)"></span>
+        <span>Incendios reportados 2008–2025<small>IMEPLAN y Protección Civil Jalisco · color por año</small></span></label>
+      <label class="layer"><input type="checkbox" data-fire="urbanizados"><span class="sw poly" style="background:#c77dff"></span>
+        <span>Predios incendiados que después se urbanizaron<small>IMEPLAN, inventario 2023 · CONAFOR</small></span></label>
+      <div class="zstat" id="fs-inc" style="margin-left:0"></div>
+    </div>
+    <div class="group">
+      <h3>Hundimientos y suelo</h3>
+      <label class="layer"><input type="checkbox" data-r="hund"><span class="sw dot" style="background:#000;box-shadow:0 0 0 2px #ff3b2f"></span>
+        <span>Hundimientos registrados<small>inventario de peligros, vía IMEPLAN · 2,626 eventos</small></span></label>
+      <label class="layer"><input type="checkbox" data-r="suscep"><span class="sw poly" style="background:linear-gradient(90deg,#8b5a2b,#ff9a1f)"></span>
+        <span>Barrancas y cauces rellenados, zonas que se hunden<small>susceptibilidad a hundimiento y grietas · IMEPLAN 2021</small></span></label>
+      <div class="chips"><span><i style="background:#ff9a1f"></i>cauce rellenado</span><span><i style="background:#8b5a2b"></i>barranca rellenada</span><span><i style="background:#d4a373"></i>banco de material rellenado</span><span><i style="background:#ff3b2f"></i>susceptible a hundimiento</span><span><i style="background:#9a9a9a"></i>otros</span></div>
+    </div>
+    <div class="group">
+      <h3>Calor y sequía</h3>
+      <label class="layer"><input type="checkbox" data-r="calor"><span class="sw poly" style="background:linear-gradient(90deg,#2f7bff,#ffe14d,#ff3b2f)"></span>
+        <span>Temperatura de la superficie<small>isla de calor · IMEPLAN</small></span></label>
+      <label class="layer"><input type="checkbox" data-r="sequia"><span class="sw poly" style="background:#c9a66b"></span>
+        <span>Zonas con sequía registrada<small>inventario de peligros, vía IMEPLAN</small></span></label>
+      <div class="zstat" id="rs-stat" style="margin-left:0"></div>
     </div>
     <div class="group">
       <h3>Acuífero</h3>
@@ -296,21 +316,11 @@ details.how p{font-family:var(--mono);font-size:.64rem;color:var(--soft);line-he
   </div>
 
   <details class="sources"><summary>Fuentes</summary>
-    <p class="credit">Cauces: IMEPLAN, "Estado de los cauces" y cauces desaparecidos POTmet (SIGmetro). Inundación: IMEPLAN, riesgo de inundación 2021 y sitios recurrentes 2025. Acuíferos: CONAGUA, disponibilidad publicada en el DOF, vía IMEPLAN. Pozos: CONAGUA 2012–2018. Vegetación, unidades geohidrológicas, rocas y fallas: INEGI (servicio WMS, descargado 2026-12-02 y recoloreado para leerse sobre el satélite). Huella urbana: DLR WSF Evolution y WSF 2019; Esri/Impact Observatory Sentinel-2 2020–2025. Imagen, calles y nombres: Esri, Maxar, Earthstar Geographics; Landsat WELD (NASA GIBS). Relieve: Mapzen/AWS Terrain Tiles. Incendios: IMEPLAN 2008–2023 y Protección Civil Jalisco 2024–2025; predios incendiados con urbanización: IMEPLAN, inventario 2023, con zonificación y cobertura forestal de CONAFOR. Zona: uso de suelo del Plan Parcial de Desarrollo Urbano de Zapopan, red de agua SIAPA y Censo INEGI 2020, vía IMEPLAN. Clima: NASA GIBS (NOAA GOES-East, GPM IMERG, LIS). Algunos acentos de los sitios de inundación venían dañados desde el servidor y se repararon con un diccionario.</p>
+    <p class="credit">Cauces: IMEPLAN, "Estado de los cauces" y cauces desaparecidos POTmet (SIGmetro). Inundación: IMEPLAN, riesgo de inundación 2021 y sitios recurrentes 2025. Acuíferos: CONAGUA, disponibilidad publicada en el DOF, vía IMEPLAN. Pozos: CONAGUA 2012–2018. Vegetación, unidades geohidrológicas, rocas y fallas: INEGI (servicio WMS, descargado 2026-12-02 y recoloreado para leerse sobre el satélite). Huella urbana: DLR WSF Evolution y WSF 2019; Esri/Impact Observatory Sentinel-2 2020–2025. Imagen, calles y nombres: Esri, Maxar, Earthstar Geographics; Landsat WELD (NASA GIBS). Relieve: Mapzen/AWS Terrain Tiles. Incendios: IMEPLAN 2008–2023 y Protección Civil Jalisco 2024–2025; predios incendiados con urbanización: IMEPLAN, inventario 2023, con zonificación y cobertura forestal de CONAFOR. Zona: uso de suelo del Plan Parcial de Desarrollo Urbano de Zapopan, red de agua SIAPA y Censo INEGI 2020, vía IMEPLAN. Tormentas, granizo, hundimientos, susceptibilidad del suelo, sequía, temperatura superficial y estaciones meteorológicas: IMEPLAN (inventario de peligros y Observatorio Hidrometeorológico); lluvia extrema: CONAGUA-SMN; densidad de rayos: NASA GHRC, satélite LIS 1998–2013. Algunos acentos de los sitios de inundación venían dañados desde el servidor y se repararon con un diccionario.</p>
   </details>
 </aside>
 <button type="button" class="open-panel" id="open-panel" hidden>Capas</button>
-<button type="button" class="wx-btn" id="wx-btn" aria-pressed="false" aria-controls="wx">☁ Clima en vivo</button>
-<section class="wx" id="wx" aria-label="Clima en vivo" hidden>
-  <label class="layer"><input type="checkbox" data-wx="nubes"><span class="sw poly" style="background:linear-gradient(135deg,#fff,#9aa7b5)"></span><span>Nubes en color<small>GOES-East GeoColor · cada 10 min · ~1 km</small></span></label>
-  <label class="layer"><input type="checkbox" data-wx="ir"><span class="sw poly" style="background:linear-gradient(90deg,#222,#7fd0ff,#ff2bd6)"></span><span>Topes de nube (infrarrojo)<small>GOES-East banda 13 · día y noche · tormentas en colores fríos</small></span></label>
-  <label class="layer"><input type="checkbox" data-wx="lluvia"><span class="sw poly" style="background:linear-gradient(90deg,#38c6f4,#2fd08a,#ffe14d,#ff3b2f)"></span><span>Lluvia<small>NASA IMERG · cada 30 min · llega con ~4–6 h de retraso</small></span></label>
-  <label class="layer"><input type="checkbox" data-wx="fuego"><span class="sw dot" style="background:#ff3b2f"></span><span>Focos de fuego<small>GOES-East · temperatura de incendio · cada 10 min</small></span></label>
-  <label class="layer"><input type="checkbox" data-wx="rayos"><span class="sw poly" style="background:linear-gradient(90deg,#1b1b6b,#c77dff,#ffe14d)"></span><span>Relámpagos (promedio histórico)<small>satélite LIS 1998–2013 · no es en vivo</small></span></label>
-  <div class="row"><button type="button" class="play" id="wx-play" aria-label="Reproducir últimas horas">▶</button>
-    <input type="range" id="wx-t" min="-36" max="0" step="1" value="0" aria-label="Hora"><span class="date" id="wx-lbl">ahora</span></div>
-  <p class="note" id="wx-note">Las nubes y focos de fuego se recorren en pasos de 10 min hasta 6 h atrás. Relámpagos en vivo no están disponibles como capa abierta; el satélite GOES tiene un detector (GLM) cuyos datos no se publican como mapa.</p>
-</section>
+
 <aside class="info" id="info" aria-label="Detalles" hidden><button type="button" class="x" id="info-x" aria-label="Cerrar">×</button><div id="info-body" class="pop"></div></aside>
 <div class="toast" id="toast" hidden></div>
 
@@ -467,7 +477,6 @@ map.on('load', () => {
 
   map.addSource('nombres', raster(`${ESRI}/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}`, 'Esri'));
   map.addLayer({ id: 'nombres', type: 'raster', source: 'nombres', minzoom: 9, paint: { 'raster-opacity': .85 } });
-  wxSetup();
 
   setRiverFilters();
   wireUI(); wireClicks();
@@ -557,6 +566,11 @@ function wireUI() {
   $('#z-back').onclick = () => map.flyTo({ ...AMG, pitch: 0, bearing: 0, duration: 2500 });
   $('#sun-day').onchange = computeShadows;
   $('#sun-hour').oninput = computeShadows;
+  // atlas de riesgos
+  document.querySelectorAll('input[data-r]').forEach(inp => inp.onchange = async () => {
+    if (inp.checked) $('#rs-stat').textContent = 'Cargando…';
+    await loadRiesgos(); setVis(RL[inp.dataset.r], inp.checked);
+  });
   // incendios
   document.querySelectorAll('input[data-fire]').forEach(inp => inp.onchange = async () => {
     if (inp.checked) $('#fs-inc').textContent = 'Cargando incendios…';
@@ -564,18 +578,6 @@ function wireUI() {
     setVis(inp.dataset.fire === 'incendios' ? ['incendios', 'incendios-borde', 'incendios-pt'] : ['urbanizados'], inp.checked);
     fireFilter();
   });
-  // clima en vivo
-  $('#wx-btn').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); $('#wx').hidden = !on; };
-  document.querySelectorAll('input[data-wx]').forEach(inp => inp.onchange = () => { setVis('wx-' + inp.dataset.wx, inp.checked); wxApply(); });
-  $('#wx-t').oninput = e => { wxStep = +e.target.value; wxApply(); };
-  let wxTimer = null;
-  $('#wx-play').onclick = e => {
-    if (wxTimer) { clearInterval(wxTimer); wxTimer = null; e.target.textContent = '▶'; return; }
-    if (!document.querySelector('input[data-wx]:checked')) { const n = $('input[data-wx=nubes]'); n.checked = true; n.onchange(); }
-    wxStep = -36; e.target.textContent = '❚❚';
-    wxTimer = setInterval(() => { if (wxStep >= 0) { clearInterval(wxTimer); wxTimer = null; e.target.textContent = '▶'; return; } wxStep++; $('#wx-t').value = wxStep; wxApply(); }, 900);
-  };
-  wxApply();
   document.querySelectorAll('input[data-layer]').forEach(inp => inp.onchange = () => {
     const id = inp.dataset.layer, on = inp.checked;
     if (TOGGLE[id]) setVis(TOGGLE[id], on);
@@ -856,50 +858,65 @@ function fireFilter() {
     + (onU ? `${URB_INCENDIO.features.length.toLocaleString('es-MX')} predios con antecedente de incendio muestran urbanización (inventario 2023).` : '');
 }
 
-/* ---------------- Clima en vivo (NASA GIBS) ---------------- */
-const WX = {
-  nubes: { layer: 'GOES-East_ABI_GeoColor', tms: 'GoogleMapsCompatible_Level7', max: 7, op: .85, live: true },
-  ir: { layer: 'GOES-East_ABI_Band13_Clean_Infrared', tms: 'GoogleMapsCompatible_Level6', max: 6, op: .7, live: true },
-  lluvia: { layer: 'IMERG_Precipitation_Rate_30min', tms: 'GoogleMapsCompatible_Level6', max: 6, op: .8, fixed: 'default' },
-  fuego: { layer: 'GOES-East_ABI_FireTemp', tms: 'GoogleMapsCompatible_Level7', max: 7, op: 1, live: true },
-  rayos: { layer: 'LIS_Very_High_Resolution_Lightning_Full_Climatology_LIS_Mean_Flash_Rate', tms: 'GoogleMapsCompatible_Level6', max: 6, op: .7, fixed: '1998-01-01' },
+/* ---------------- Atlas de riesgos: tormentas, suelo, calor ---------------- */
+const IMEPLAN_WMS = layer => `https://geoserver2.imeplan.mx/geoserver/sigmetro/wms?service=WMS&version=1.1.1&request=GetMap&layers=sigmetro:${layer}&styles=&srs=EPSG:3857&bbox={bbox-epsg-3857}&width=256&height=256&format=image/png&transparent=true`;
+const RL = {   // casilla → capas del mapa
+  lluvia: ['r-lluvia'], rayos: ['r-rayos', 'r-rayos-zona'], densrayos: ['r-densrayos'], granizo: ['r-granizo', 'r-granizo-zona'], estaciones: ['r-estaciones'],
+  hund: ['r-hund', 'r-hund-zona'], suscep: ['r-suscep', 'r-grietas'], calor: ['r-calor'], sequia: ['r-sequia']
 };
-// Horas realmente publicadas por GIBS (DescribeDomains): las capas llegan con ~1 h de retraso y a veces con huecos
-const WXT = {};
-async function wxTimes(k) {
-  const c = WX[k], now = Date.now();
-  if (WXT[k] && now - WXT[k].at < 5 * 60e3) return WXT[k].list;
-  const iso = t => new Date(t).toISOString().slice(0, 19) + 'Z';
-  try {
-    const x = await (await fetch(`${GIBS}/1.0.0/${c.layer}/default/${c.tms}/all/${iso(now - 9 * 3600e3)}--${iso(now + 3600e3)}.xml`)).text();
-    const dom = (x.match(/<Domain>([^<]*)/) || [, ''])[1], list = [];
-    for (const r of dom.split(',')) { const [a, b] = r.split('/'); if (!a) continue; for (let t = Date.parse(a); t <= Date.parse(b || a); t += 600e3) list.push(t); }
-    WXT[k] = { at: now, list }; return list;
-  } catch { return []; }
+const SUSC_COLORS = ['Cauce rellenado', '#ff9a1f', 'Barranca rellenada', '#8b5a2b', 'Banco de material rellenado', '#d4a373', 'Zona susceptible a hundimiento', '#ff3b2f'];
+let riesgosReady = null;
+function loadRiesgos() {
+  return riesgosReady ||= Promise.all([loadScript('data/meteo.js'), loadScript('data/riesgos.js')]).then(() => {
+    const M = window.METEO, R = window.RIESGOS, before = 'calles', none = { visibility: 'none' };
+    const src = (id, data) => map.addSource(id, { type: 'geojson', data });
+    src('r-lluvia', M.lluvia);
+    map.addLayer({ id: 'r-lluvia', type: 'fill', source: 'r-lluvia', layout: none, paint: { 'fill-opacity': .5, 'fill-outline-color': '#fff',
+      'fill-color': ['match', ['get', 'prob'], 'Muy bajo', '#d6ecff', 'Bajo', '#9be7ff', 'Medio', '#38c6f4', 'Alto', '#1d4ed8', 'Muy alto', '#0b2a6b', '#cccccc'] } }, before);
+    map.addSource('r-densrayos', { type: 'raster', tiles: [`${GIBS}/LIS_Very_High_Resolution_Lightning_Full_Climatology_LIS_Mean_Flash_Rate/default/1998-01-01/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`], tileSize: 256, maxzoom: 6, attribution: 'NASA GHRC · LIS' });
+    map.addLayer({ id: 'r-densrayos', type: 'raster', source: 'r-densrayos', layout: none, paint: { 'raster-opacity': .6, 'raster-resampling': 'nearest' } }, before);
+    map.addSource('r-calor', { type: 'raster', tiles: [IMEPLAN_WMS('amg_temperatura_superficial_del_suelo')], tileSize: 256, attribution: 'IMEPLAN' });
+    map.addLayer({ id: 'r-calor', type: 'raster', source: 'r-calor', layout: none, paint: { 'raster-opacity': .7 } }, before);
+    src('r-sequia', R.sequia);
+    map.addLayer({ id: 'r-sequia', type: 'fill', source: 'r-sequia', layout: none, paint: { 'fill-color': '#c9a66b', 'fill-opacity': .35, 'fill-outline-color': '#5c3d1e' } }, before);
+    src('r-suscep', R.suscep);
+    map.addLayer({ id: 'r-suscep', type: 'fill', source: 'r-suscep', layout: none, paint: { 'fill-opacity': .65, 'fill-outline-color': '#000', 'fill-color': ['match', ['get', 'tipo'], ...SUSC_COLORS, '#9a9a9a'] } }, before);
+    src('r-grietas', R.grietas);
+    map.addLayer({ id: 'r-grietas', type: 'line', source: 'r-grietas', layout: none, paint: { 'line-color': '#ff3b2f', 'line-width': 2.5 } }, before);
+    src('r-hund-zona', R.hundZonas);
+    map.addLayer({ id: 'r-hund-zona', type: 'fill', source: 'r-hund-zona', layout: none, paint: { 'fill-color': '#ff3b2f', 'fill-opacity': .3, 'fill-outline-color': '#ff3b2f' } }, before);
+    src('r-rayos-zona', M.rayosZona);
+    map.addLayer({ id: 'r-rayos-zona', type: 'line', source: 'r-rayos-zona', layout: none, paint: { 'line-color': '#ffe14d', 'line-width': 2.5, 'line-dasharray': [3, 2] } }, before);
+    src('r-granizo-zona', M.granizo);
+    map.addLayer({ id: 'r-granizo-zona', type: 'fill', source: 'r-granizo-zona', filter: ['==', ['geometry-type'], 'Polygon'], layout: none, paint: { 'fill-color': '#e8f4ff', 'fill-opacity': .45, 'fill-outline-color': '#2f7bff' } }, before);
+    const pts = (id, data, paint, filter) => { src(id, data); map.addLayer({ id, type: 'circle', source: id, layout: none, paint, ...(filter ? { filter } : {}) }); };
+    pts('r-hund', R.hundPts, { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2.5, 15, 6], 'circle-color': '#000', 'circle-stroke-color': '#ff3b2f', 'circle-stroke-width': 1.5 });
+    pts('r-granizo', M.granizo, { 'circle-radius': 6, 'circle-color': '#e8f4ff', 'circle-stroke-color': '#2f7bff', 'circle-stroke-width': 2 }, ['==', ['geometry-type'], 'Point']);
+    pts('r-rayos', M.rayos, { 'circle-radius': 6, 'circle-color': '#ffe14d', 'circle-stroke-color': '#000', 'circle-stroke-width': 2 });
+    pts('r-estaciones', M.estaciones, { 'circle-radius': 5, 'circle-color': '#00e5ff', 'circle-stroke-color': '#000', 'circle-stroke-width': 1.5,
+      'circle-opacity': ['case', ['==', ['get', 'estado'], 'Operando'], 1, .35] });
+    for (const l of RCLICK) { map.on('mouseenter', l, () => map.getCanvas().style.cursor = 'pointer'); map.on('mouseleave', l, () => map.getCanvas().style.cursor = ''); }
+    const tipos = {}; R.suscep.features.forEach(f => tipos[f.properties.tipo] = (tipos[f.properties.tipo] || 0) + 1);
+    $('#rs-stat').textContent = `Suelo: ${(tipos['Cauce rellenado'] || 0).toLocaleString('es-MX')} cauces rellenados y ${(tipos['Barranca rellenada'] || 0).toLocaleString('es-MX')} barrancas rellenadas marcadas como susceptibles a hundimiento; ${R.hundPts.features.length.toLocaleString('es-MX')} hundimientos registrados.`;
+  });
 }
-const wxIso = t => new Date(t).toISOString().slice(0, 19) + 'Z';
-function wxSetup() {
-  for (const [k, c] of Object.entries(WX)) {
-    map.addSource('wx-' + k, { type: 'raster', tiles: [`${GIBS}/${c.layer}/default/${c.fixed || 'default'}/${c.tms}/{z}/{y}/{x}.png`], tileSize: 256, minzoom: 0, maxzoom: c.max, attribution: 'NASA GIBS · NOAA GOES-East · GPM IMERG · LIS' });
-    map.addLayer({ id: 'wx-' + k, type: 'raster', source: 'wx-' + k, layout: { visibility: 'none' }, paint: { 'raster-opacity': c.op, 'raster-fade-duration': 0 } }, 'nombres');
-  }
-}
-let wxStep = 0, wxSeq = 0;
-async function wxApply() {
-  const seq = ++wxSeq;
-  const live = Object.keys(WX).filter(k => WX[k].live && map.getLayoutProperty('wx-' + k, 'visibility') === 'visible');
-  const main = live.includes('nubes') ? 'nubes' : live.includes('ir') ? 'ir' : live[0];
-  if (!main) { $('#wx-lbl').textContent = 'ahora'; return; }
-  const ref = (await wxTimes(main)).slice(-37);
-  if (seq !== wxSeq || !ref.length) { if (!ref.length) $('#wx-lbl').textContent = 'sin datos'; return; }
-  const T = ref[Math.max(0, ref.length - 1 + wxStep)];
-  for (const k of live) {
-    const list = await wxTimes(k), t = [...list].reverse().find(x => x <= T) ?? list.at(-1);
-    if (t != null && seq === wxSeq) map.getSource('wx-' + k).setTiles([`${GIBS}/${WX[k].layer}/default/${wxIso(t)}/${WX[k].tms}/{z}/{y}/{x}.png`]);
-  }
-  const d = new Date(T - 6 * 3600e3);   // Guadalajara: UTC−6
-  const ago = Math.round((Date.now() - T) / 60e3);
-  $('#wx-lbl').textContent = `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} h · hace ${ago < 90 ? ago + ' min' : Math.round(ago / 60) + ' h'}`;
+const RCLICK = ['r-rayos', 'r-granizo', 'r-estaciones', 'r-hund', 'r-grietas', 'r-suscep', 'r-hund-zona', 'r-granizo-zona', 'r-rayos-zona', 'r-lluvia', 'r-sequia'];
+function riesgoInfo(f) {
+  const p = f.properties, L = f.layer.id;
+  const ev = (k, t) => [k, t || p.tipo || 'Evento', [['Municipio', p.mun], ['Fecha', p.fecha], ['Detalle', p.det], ['Bienes afectados', p.bienes], ['Fuente', p.fuente]]];
+  const T = {
+    'r-rayos': () => ev('Tormenta eléctrica · inventario de peligros', 'Rayo'), 'r-rayos-zona': () => ev('Tormenta eléctrica · inventario de peligros', 'Zona de tormentas eléctricas'),
+    'r-granizo': () => ev('Granizada · inventario de peligros', 'Granizada'), 'r-granizo-zona': () => ev('Granizada · inventario de peligros', 'Granizada'),
+    'r-hund': () => ev('Hundimiento registrado · IMEPLAN'), 'r-hund-zona': () => ev('Zona de hundimiento · IMEPLAN'),
+    'r-suscep': () => ev('Susceptibilidad a hundimiento · IMEPLAN 2021'), 'r-grietas': () => ev('Grieta · IMEPLAN 2021', 'Grieta'),
+    'r-sequia': () => ev('Sequía · inventario de peligros', 'Sequía'),
+    'r-lluvia': () => ['Lluvia extrema · CONAGUA-SMN 1980–2018', `Probabilidad ${String(p.prob).toLowerCase()}`, [['Qué mide', 'probabilidad de lluvias por encima del percentil 95 (las más intensas)'], ['Fuente', p.fuente]]],
+    'r-estaciones': () => ['Estación meteorológica · OHM 2024', p.nombre, [['Tipo', p.tipo], ['Registra cada', p.cada], ['Opera', p.fuente], ['Estado', p.estado], ['Municipio', p.mun], ['Altitud', p.alt ? p.alt + ' m' : ''], ['Datos', p.link]]],
+  }[L];
+  if (!T) return false;
+  const [k, h, rows] = T();
+  showInfo(`<span class="k">${esc(k)}</span><h4>${esc(h)}</h4><table>${rows.map(([a, b]) => row(a, b)).join('')}</table>`);
+  return true;
 }
 
 /* ---------------- Zona: uso de suelo y agua ---------------- */
@@ -938,6 +955,8 @@ function wireClicks() {
   map.on('click', e => {
     const zl = ZCLICK.filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
     if (zl.length) { const zf = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: zl })[0]; if (zf && zonaInfo(zf)) return; }
+    const rl = RCLICK.filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
+    if (rl.length) { const rf = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers: rl })[0]; if (rf && riesgoInfo(rf)) return; }
     const layers = ['urbanizados', 'incendios-pt', 'incendios', ...CLICKABLE].filter(l => map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none');
     const f = map.queryRenderedFeatures([[e.point.x - 4, e.point.y - 4], [e.point.x + 4, e.point.y + 4]], { layers })[0];
     if (!f) return;
